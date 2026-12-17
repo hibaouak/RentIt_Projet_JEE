@@ -1,22 +1,39 @@
 package ma.emsi.rentit.metier;
 
+import jakarta.persistence.*;
 import java.math.BigDecimal;
 
+@Entity
+@Table(name = "annonce")
 public class Annonce {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "titre", nullable = false)
     private String titre;
+
+    @Column(name = "description", columnDefinition = "TEXT")
     private String description;
+
+    @Column(name = "prix_par_jour", nullable = false)
     private BigDecimal prixParJour;
+
+    @Column(name = "active", nullable = false)
     private boolean active = true;
 
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "proprietaire_id", nullable = false)
     private Proprietaire proprietaire;
 
     public Annonce() {
     }
 
     public Annonce(Long id, String titre, String description,
-                   BigDecimal prixParJour, Proprietaire proprietaire) {
+                   BigDecimal prixParJour,
+                   Proprietaire proprietaire) {
+
         this.id = id;
         this.titre = titre;
         this.description = description;
@@ -26,6 +43,7 @@ public class Annonce {
 
     public void modifier(String titre, String description,
                          BigDecimal prixParJour) {
+
         setPrixParJour(prixParJour);
         this.titre = titre;
         this.description = description;
@@ -64,8 +82,10 @@ public class Annonce {
     }
 
     public void setPrixParJour(BigDecimal prixParJour) {
+
         if (prixParJour == null
                 || prixParJour.compareTo(BigDecimal.ZERO) <= 0) {
+
             throw new IllegalArgumentException(
                     "Le prix par jour doit être strictement positif."
             );

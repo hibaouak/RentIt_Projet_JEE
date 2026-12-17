@@ -1,14 +1,30 @@
 package ma.emsi.rentit.metier;
 
+import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
+@Entity
+@Table(name = "litige")
 public class Litige {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private String description;
-    private StatutLitige statut = StatutLitige.OUVERT;
-    private LocalDateTime dateCreation = LocalDateTime.now();
 
+    @Column(name = "description", nullable = false,
+            columnDefinition = "TEXT")
+    private String description;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "statut", nullable = false)
+    private StatutLitige statut = StatutLitige.OUVERT;
+
+    @Column(name = "date_creation", nullable = false)
+    private LocalDateTime dateCreation =
+            LocalDateTime.now();
+
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "reservation_id", nullable = false)
     private Reservation reservation;
 
     public Litige() {
@@ -16,6 +32,7 @@ public class Litige {
 
     public Litige(Long id, String description,
                   Reservation reservation) {
+
         this.id = id;
         setDescription(description);
         setReservation(reservation);
@@ -26,7 +43,9 @@ public class Litige {
     }
 
     public void cloturer() {
+
         if (!estOuvert()) {
+
             throw new IllegalStateException(
                     "Ce litige est déjà clôturé."
             );
@@ -48,7 +67,9 @@ public class Litige {
     }
 
     public void setDescription(String description) {
+
         if (description == null || description.isBlank()) {
+
             throw new IllegalArgumentException(
                     "La description du litige est obligatoire."
             );
@@ -61,9 +82,10 @@ public class Litige {
         return statut;
     }
 
-    // Utilisé par le DAO pour charger le statut enregistré en base.
     public void setStatut(StatutLitige statut) {
+
         if (statut == null) {
+
             throw new IllegalArgumentException(
                     "Le statut est obligatoire."
             );
@@ -77,7 +99,9 @@ public class Litige {
     }
 
     public void setDateCreation(LocalDateTime dateCreation) {
+
         if (dateCreation == null) {
+
             throw new IllegalArgumentException(
                     "La date de création est obligatoire."
             );
@@ -91,7 +115,9 @@ public class Litige {
     }
 
     public void setReservation(Reservation reservation) {
+
         if (reservation == null) {
+
             throw new IllegalArgumentException(
                     "Le litige doit être lié à une réservation."
             );

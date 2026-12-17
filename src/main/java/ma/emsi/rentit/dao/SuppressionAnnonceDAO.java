@@ -1,31 +1,51 @@
 package ma.emsi.rentit.dao;
 
-import ma.emsi.rentit.util.ConnexionBD;
-import java.sql.*;
+import jakarta.persistence.LockModeType;
 
-public class SuppressionAnnonceDAO {
+import ma.emsi.rentit.metier.Annonce;
 
-    public boolean supprimer(Long annonceId,
-                             Long proprietaireId)
+import java.sql.SQLException;
+
+public class SuppressionAnnonceDAO extends JpaDAO {
+
+    public boolean supprimer(
+            Long annonceId,
+            Long proprietaireId)
             throws SQLException {
 
-        String sql = """
-                DELETE FROM annonce
-                WHERE id = ?
-                AND proprietaire_id = ?
-                AND NOT EXISTS (
-                    SELECT 1 FROM reservation
-                    WHERE annonce_id = annonce.id
-                )
-                """;
+        return transaction(em -> {
 
-        try (Connection connexion = ConnexionBD.getConnection();
-             PreparedStatement ps = connexion.prepareStatement(sql)) {
+            Annonce annonce = em.find(
+                    Annonce.class,
+                    annonceId,
+                    LockModeType.PESSIMISTIC_WRITE
+            );
 
-            ps.setLong(1, annonceId);
-            ps.setLong(2, proprietaireId);
+            if (annonce == null
+                    || !annonce.getProprietaire().getId()
+                    .equals(proprietaireId)) {
 
-            return ps.executeUpdate() == 1;
-        }
+                return false;
+            }
+
+            Long nombreReservations = em.createQuery(
+                            """
+                            SELECT COUNT(r)
+                            FROM Reservation r
+                            WHERE r.annonce.id = :id
+                            """,
+                            Long.class
+                    )
+                    .setParameter("id", annonceId)
+                    .getSingleResult();
+
+            if (nombreReservations > 0) {
+                return false;
+            }
+
+            em.remove(annonce);
+
+            return true;
+        });
     }
 }

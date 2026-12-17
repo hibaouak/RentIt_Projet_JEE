@@ -1,158 +1,201 @@
 package ma.emsi.rentit.dao;
 
+import jakarta.persistence.*;
+
 import ma.emsi.rentit.metier.*;
-import ma.emsi.rentit.util.ConnexionBD;
 
-import java.sql.*;
+import java.sql.SQLException;
 
-public class CautionDAO {
-
-    private final ReservationDAO reservationDAO =
-            new ReservationDAO();
+public class CautionDAO extends JpaDAO {
 
     // Créer une caution
     public void ajouter(Caution caution)
             throws SQLException {
 
-        String sql = """
-                INSERT INTO caution
-                (reservation_id, montant, statut)
-                SELECT id, ?, ?
-                FROM reservation
-                WHERE id = ?
-                AND statut = 'CONFIRMEE'
-                """;
+        transaction(em -> {
 
-        try (Connection c = ConnexionBD.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
+            Reservation reservation = em.find(
+                    Reservation.class,
+                    caution.getReservation().getId(),
+                    LockModeType.PESSIMISTIC_WRITE
+            );
 
-            ps.setBigDecimal(1, caution.getMontant());
-            ps.setString(2, caution.getStatut().name());
-            ps.setLong(3, caution.getReservation().getId());
+            if (reservation == null
+                    || reservation.getStatut()
+                    != StatutReservation.CONFIRMEE) {
 
-            if (ps.executeUpdate() != 1) {
                 throw new IllegalArgumentException(
-                        "Création de la caution impossible."
+                        "La réservation doit être confirmée."
                 );
             }
-        }
+
+            if (em.find(Caution.class, reservation.getId())
+                    != null) {
+
+                throw new IllegalArgumentException(
+                        "Une caution existe déjà."
+                );
+            }
+
+            caution.setReservation(reservation);
+
+            em.persist(caution);
+
+            return null;
+        });
     }
 
     // Consulter une caution
     public Caution trouverParReservation(Long reservationId)
             throws SQLException {
 
-        String sql = """
-                SELECT * FROM caution
-                WHERE reservation_id = ?
-                """;
-
-        try (Connection c = ConnexionBD.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
-
-            ps.setLong(1, reservationId);
-
-            try (ResultSet rs = ps.executeQuery()) {
-
-                if (rs.next()) {
-
-                    Reservation reservation =
-                            reservationDAO.trouverParId(reservationId);
-
-                    Caution caution = new Caution(
-                            rs.getBigDecimal("montant"),
-                            reservation
-                    );
-
-                    caution.setStatut(
-                            StatutCaution.valueOf(
-                                    rs.getString("statut")
-                            )
-                    );
-
-                    return caution;
-                }
-            }
-        }
-
-        return null;
+        return lire(em ->
+                em.find(Caution.class, reservationId)
+        );
     }
 
     // Déposer une caution
-    public boolean deposer(Long reservationId, Long locataireId)
+    public boolean deposer(Long reservationId,
+                           Long locataireId)
             throws SQLException {
 
-        String sql = """
-                UPDATE caution c
-                JOIN reservation r
-                    ON r.id = c.reservation_id
-                SET c.statut = 'DEPOSEE'
-                WHERE c.reservation_id = ?
-                AND r.locataire_id = ?
-                AND r.statut = 'CONFIRMEE'
-                AND c.statut = 'EN_ATTENTE'
-                """;
+        return transaction(em -> {
 
-        try (Connection c = ConnexionBD.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
+            Reservation reservation = em.find(
+                    Reservation.class,
+                    reservationId,
+                    LockModeType.PESSIMISTIC_WRITE
+            );
 
-            ps.setLong(1, reservationId);
-            ps.setLong(2, locataireId);
+            if (reservation == null
+                    || reservation.getStatut()
+                    != StatutReservation.CONFIRMEE
+                    || !reservation.getLocataire().getId()
+                    .equals(locataireId)) {
 
-            return ps.executeUpdate() == 1;
-        }
+                return false;
+            }
+
+            Caution caution = em.find(
+                    Caution.class,
+                    reservationId,
+                    LockModeType.PESSIMISTIC_WRITE
+            );
+
+            if (caution == null
+                    || caution.getStatut()
+                    != StatutCaution.EN_ATTENTE) {
+
+                return false;
+            }
+
+            caution.deposer();
+
+            return true;
+        });
     }
 
     // Restituer une caution
-    public boolean restituer(Long reservationId, Long proprietaireId)
+    public boolean restituer(Long reservationId,
+                             Long proprietaireId)
             throws SQLException {
 
-        String sql = """
-                UPDATE caution c
-                JOIN reservation r
-                    ON r.id = c.reservation_id
-                JOIN annonce a
-                    ON a.id = r.annonce_id
-                SET c.statut = 'RESTITUEE'
-                WHERE c.reservation_id = ?
-                AND a.proprietaire_id = ?
-                AND r.statut = 'TERMINEE'
-                AND c.statut = 'DEPOSEE'
-                AND NOT EXISTS (
-                    SELECT 1 FROM litige l
-                    WHERE l.reservation_id = r.id
-                    AND l.statut = 'OUVERT'
-                )
-                """;
+        return transaction(em -> {
 
-        try (Connection c = ConnexionBD.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
+            Reservation reservation = em.find(
+                    Reservation.class,
+                    reservationId,
+                    LockModeType.PESSIMISTIC_WRITE
+            );
 
-            ps.setLong(1, reservationId);
-            ps.setLong(2, proprietaireId);
+            if (reservation == null
+                    || reservation.getStatut()
+                    != StatutReservation.TERMINEE
+                    || !reservation.getAnnonce()
+                    .getProprietaire().getId()
+                    .equals(proprietaireId)) {
 
-            return ps.executeUpdate() == 1;
-        }
+                return false;
+            }
+
+            Caution caution = em.find(
+                    Caution.class,
+                    reservationId,
+                    LockModeType.PESSIMISTIC_WRITE
+            );
+
+            if (caution == null
+                    || caution.getStatut()
+                    != StatutCaution.DEPOSEE) {
+
+                return false;
+            }
+
+            boolean litigeOuvert = !em.createQuery(
+                            """
+                            SELECT l FROM Litige l
+                            WHERE l.reservation.id = :id
+                            AND l.statut = :statut
+                            """,
+                            Litige.class
+                    )
+                    .setParameter("id", reservationId)
+                    .setParameter("statut", StatutLitige.OUVERT)
+                    .setLockMode(LockModeType.PESSIMISTIC_WRITE)
+                    .getResultList()
+                    .isEmpty();
+
+            if (litigeOuvert) {
+                return false;
+            }
+
+            caution.restituer();
+
+            return true;
+        });
     }
 
     // Compatibilité avec les anciennes méthodes
-    public void modifierStatut(Long reservationId,
-                               StatutCaution statut)
+    public void modifierStatut(
+            Long reservationId,
+            StatutCaution statut)
             throws SQLException {
 
-        String sql = """
-                UPDATE caution
-                SET statut = ?
-                WHERE reservation_id = ?
-                """;
+        if (statut == StatutCaution.DEPOSEE) {
 
-        try (Connection c = ConnexionBD.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
+            Caution caution =
+                    trouverParReservation(reservationId);
 
-            ps.setString(1, statut.name());
-            ps.setLong(2, reservationId);
+            if (caution == null || !deposer(
+                    reservationId,
+                    caution.getReservation()
+                            .getLocataire().getId())) {
 
-            ps.executeUpdate();
+                throw new IllegalArgumentException(
+                        "Dépôt impossible."
+                );
+            }
+
+        } else if (statut == StatutCaution.RESTITUEE) {
+
+            Caution caution =
+                    trouverParReservation(reservationId);
+
+            if (caution == null || !restituer(
+                    reservationId,
+                    caution.getReservation().getAnnonce()
+                            .getProprietaire().getId())) {
+
+                throw new IllegalArgumentException(
+                        "Restitution impossible."
+                );
+            }
+
+        } else {
+
+            throw new IllegalArgumentException(
+                    "Transition de caution non autorisée."
+            );
         }
     }
 }

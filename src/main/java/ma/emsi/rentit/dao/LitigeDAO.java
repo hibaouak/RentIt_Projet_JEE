@@ -1,184 +1,149 @@
 package ma.emsi.rentit.dao;
 
-import ma.emsi.rentit.metier.*;
-import ma.emsi.rentit.util.ConnexionBD;
+import jakarta.persistence.*;
 
-import java.sql.*;
-import java.util.ArrayList;
+import ma.emsi.rentit.metier.*;
+
+import java.sql.SQLException;
 import java.util.List;
 
-public class LitigeDAO {
+public class LitigeDAO extends JpaDAO {
 
-    private final ReservationDAO reservationDAO =
-            new ReservationDAO();
-
-    // Ajouter un litige
+    // Signaler un litige
     public void ajouter(Litige litige)
             throws SQLException {
 
-        String sql = """
-                INSERT INTO litige
-                (reservation_id, description, statut, date_creation)
-                SELECT id, ?, ?, ?
-                FROM reservation
-                WHERE id = ?
-                AND statut IN ('CONFIRMEE', 'TERMINEE')
-                """;
+        transaction(em -> {
 
-        try (Connection c = ConnexionBD.getConnection();
-             PreparedStatement ps = c.prepareStatement(
-                     sql, Statement.RETURN_GENERATED_KEYS)) {
-
-            ps.setString(1, litige.getDescription());
-            ps.setString(2, litige.getStatut().name());
-
-            ps.setTimestamp(
-                    3,
-                    Timestamp.valueOf(litige.getDateCreation())
+            Reservation reservation = em.find(
+                    Reservation.class,
+                    litige.getReservation().getId(),
+                    LockModeType.PESSIMISTIC_WRITE
             );
 
-            ps.setLong(4, litige.getReservation().getId());
-
-            if (ps.executeUpdate() != 1) {
+            if (reservation == null
+                    || (reservation.getStatut()
+                    != StatutReservation.CONFIRMEE
+                    && reservation.getStatut()
+                    != StatutReservation.TERMINEE)) {
 
                 throw new IllegalArgumentException(
                         "Signalement du litige impossible."
                 );
             }
 
-            try (ResultSet rs = ps.getGeneratedKeys()) {
+            litige.setReservation(reservation);
 
-                if (rs.next()) {
-                    litige.setId(rs.getLong(1));
-                }
-            }
-        }
+            em.persist(litige);
+
+            return null;
+        });
     }
 
-    // Consulter les litiges d'une réservation
-    public List<Litige> listerParReservation(Long reservationId)
+    // Consulter les litiges
+    public List<Litige> listerParReservation(
+            Long reservationId)
             throws SQLException {
 
-        List<Litige> litiges = new ArrayList<>();
-
-        Reservation reservation =
-                reservationDAO.trouverParId(reservationId);
-
-        if (reservation == null) {
-            return litiges;
-        }
-
-        String sql = """
-                SELECT * FROM litige
-                WHERE reservation_id = ?
-                ORDER BY date_creation DESC, id DESC
-                """;
-
-        try (Connection c = ConnexionBD.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
-
-            ps.setLong(1, reservationId);
-
-            try (ResultSet rs = ps.executeQuery()) {
-
-                while (rs.next()) {
-
-                    Litige litige = new Litige(
-                            rs.getLong("id"),
-                            rs.getString("description"),
-                            reservation
-                    );
-
-                    litige.setStatut(
-                            StatutLitige.valueOf(
-                                    rs.getString("statut")
-                            )
-                    );
-
-                    litige.setDateCreation(
-                            rs.getTimestamp("date_creation")
-                                    .toLocalDateTime()
-                    );
-
-                    litiges.add(litige);
-                }
-            }
-        }
-
-        return litiges;
+        return lire(em -> em.createQuery(
+                        """
+                        SELECT l FROM Litige l
+                        WHERE l.reservation.id = :id
+                        ORDER BY l.dateCreation DESC, l.id DESC
+                        """,
+                        Litige.class
+                )
+                .setParameter("id", reservationId)
+                .getResultList());
     }
 
     // Clôturer un litige
-    public boolean cloturer(Long litigeId,
-                            Long reservationId,
-                            Long proprietaireId)
+    public boolean cloturer(
+            Long litigeId,
+            Long reservationId,
+            Long proprietaireId)
             throws SQLException {
 
-        String sql = """
-                UPDATE litige l
-                JOIN reservation r
-                    ON r.id = l.reservation_id
-                JOIN annonce a
-                    ON a.id = r.annonce_id
-                SET l.statut = 'CLOTURE'
-                WHERE l.id = ?
-                AND l.reservation_id = ?
-                AND a.proprietaire_id = ?
-                AND l.statut = 'OUVERT'
-                """;
+        return transaction(em -> {
 
-        try (Connection c = ConnexionBD.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
+            Reservation reservation = em.find(
+                    Reservation.class,
+                    reservationId,
+                    LockModeType.PESSIMISTIC_WRITE
+            );
 
-            ps.setLong(1, litigeId);
-            ps.setLong(2, reservationId);
-            ps.setLong(3, proprietaireId);
+            if (reservation == null
+                    || !reservation.getAnnonce()
+                    .getProprietaire().getId()
+                    .equals(proprietaireId)) {
 
-            return ps.executeUpdate() == 1;
-        }
+                return false;
+            }
+
+            Litige litige = em.find(
+                    Litige.class,
+                    litigeId,
+                    LockModeType.PESSIMISTIC_WRITE
+            );
+
+            if (litige == null
+                    || !litige.getReservation().getId()
+                    .equals(reservationId)
+                    || !litige.estOuvert()) {
+
+                return false;
+            }
+
+            litige.cloturer();
+
+            return true;
+        });
     }
 
     // Vérifier l'existence d'un litige ouvert
     public boolean existeLitigeOuvert(Long reservationId)
             throws SQLException {
 
-        String sql = """
-                SELECT COUNT(*)
-                FROM litige
-                WHERE reservation_id = ?
-                AND statut = 'OUVERT'
-                """;
-
-        try (Connection c = ConnexionBD.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
-
-            ps.setLong(1, reservationId);
-
-            try (ResultSet rs = ps.executeQuery()) {
-
-                return rs.next() && rs.getInt(1) > 0;
-            }
-        }
+        return lire(em -> em.createQuery(
+                        """
+                        SELECT COUNT(l)
+                        FROM Litige l
+                        WHERE l.reservation.id = :id
+                        AND l.statut = :statut
+                        """,
+                        Long.class
+                )
+                .setParameter("id", reservationId)
+                .setParameter("statut", StatutLitige.OUVERT)
+                .getSingleResult() > 0);
     }
 
     // Compatibilité avec les anciennes méthodes
-    public void modifierStatut(Long litigeId,
-                               StatutLitige statut)
+    public void modifierStatut(
+            Long litigeId,
+            StatutLitige statut)
             throws SQLException {
 
-        String sql = """
-                UPDATE litige
-                SET statut = ?
-                WHERE id = ?
-                """;
+        if (statut != StatutLitige.CLOTURE) {
 
-        try (Connection c = ConnexionBD.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
+            throw new IllegalArgumentException(
+                    "Transition de litige non autorisée."
+            );
+        }
 
-            ps.setString(1, statut.name());
-            ps.setLong(2, litigeId);
+        Litige litige = lire(em ->
+                em.find(Litige.class, litigeId)
+        );
 
-            ps.executeUpdate();
+        if (litige == null || !cloturer(
+                litigeId,
+                litige.getReservation().getId(),
+                litige.getReservation().getAnnonce()
+                        .getProprietaire().getId())) {
+
+            throw new IllegalArgumentException(
+                    "Clôture impossible."
+            );
         }
     }
 }

@@ -1,13 +1,35 @@
 package ma.emsi.rentit.metier;
 
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "utilisateur")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(
+        name = "role",
+        discriminatorType = DiscriminatorType.STRING
+)
 public abstract class Utilisateur {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "nom", nullable = false)
     private String nom;
+
+    @Column(name = "email", nullable = false, unique = true)
     private String email;
+
+    @Column(name = "mot_de_passe_hash", nullable = false)
     private String motDePasseHash;
 
-    private final Role role;
+    @Transient
+    private Role role;
+
+    // Constructeur obligatoire pour JPA
+    protected Utilisateur() {
+    }
 
     protected Utilisateur(Role role) {
         this.role = role;
@@ -15,6 +37,7 @@ public abstract class Utilisateur {
 
     protected Utilisateur(Long id, String nom, String email,
                           String motDePasseHash, Role role) {
+
         this.id = id;
         this.nom = nom;
         this.email = email;

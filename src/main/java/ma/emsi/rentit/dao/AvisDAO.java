@@ -1,176 +1,127 @@
 package ma.emsi.rentit.dao;
 
-import ma.emsi.rentit.metier.Avis;
-import ma.emsi.rentit.metier.Reservation;
-import ma.emsi.rentit.util.ConnexionBD;
+import jakarta.persistence.*;
 
-import java.sql.*;
+import ma.emsi.rentit.metier.*;
 
-public class AvisDAO {
+import java.sql.SQLException;
 
-    private final ReservationDAO reservationDAO =
-            new ReservationDAO();
+public class AvisDAO extends JpaDAO {
 
-    // Vérification commune pour modifier et supprimer
-    private static final String CONDITION_AUTEUR = """
-            WHERE id = ? AND reservation_id = (
-                SELECT id
-                FROM reservation
-                WHERE id = ?
-                  AND locataire_id = ?
-                  AND statut = 'TERMINEE'
-            )
-            """;
+    // CREATE
+    public void ajouter(Avis avis)
+            throws SQLException {
 
-    // CREATE - Ajouter un avis
-    public void ajouter(Avis avis) throws SQLException {
+        transaction(em -> {
 
-        String sql = """
-                INSERT INTO avis
-                    (reservation_id, note, commentaire,
-                     date_publication)
-                SELECT id, ?, ?, ?
-                FROM reservation
-                WHERE id = ?
-                  AND locataire_id = ?
-                  AND statut = 'TERMINEE'
-                """;
-
-        Reservation r = avis.getReservation();
-
-        try (Connection c = ConnexionBD.getConnection();
-             PreparedStatement ps = c.prepareStatement(
-                     sql, Statement.RETURN_GENERATED_KEYS)) {
-
-            ps.setInt(1, avis.getNote());
-
-            ps.setString(2, avis.getCommentaire());
-
-            ps.setTimestamp(
-                    3,
-                    Timestamp.valueOf(avis.getDatePublication())
+            Reservation reservation = em.find(
+                    Reservation.class,
+                    avis.getReservation().getId(),
+                    LockModeType.PESSIMISTIC_WRITE
             );
 
-            ps.setLong(4, r.getId());
-
-            ps.setLong(5, r.getLocataire().getId());
-
-            if (ps.executeUpdate() != 1) {
+            if (reservation == null
+                    || reservation.getStatut()
+                    != StatutReservation.TERMINEE
+                    || !reservation.getLocataire().getId()
+                    .equals(avis.getReservation()
+                            .getLocataire().getId())) {
 
                 throw new IllegalArgumentException(
-                        "Cette réservation ne permet pas de publier un avis."
+                        "Cette réservation ne permet pas "
+                                + "de publier un avis."
                 );
             }
 
-            try (ResultSet rs = ps.getGeneratedKeys()) {
+            avis.setReservation(reservation);
 
-                if (rs.next()) {
-                    avis.setId(rs.getLong(1));
-                }
-            }
-        }
+            em.persist(avis);
+
+            return null;
+        });
     }
 
-    // READ - Trouver un avis par identifiant de réservation
+    // READ
     public Avis trouverParReservation(Long reservationId)
             throws SQLException {
 
-        Reservation r =
-                reservationDAO.trouverParId(reservationId);
-
-        return r == null ? null : trouverPour(r);
+        return lire(em -> em.createQuery(
+                        """
+                        SELECT a FROM Avis a
+                        WHERE a.reservation.id = :id
+                        """,
+                        Avis.class
+                )
+                .setParameter("id", reservationId)
+                .getResultStream()
+                .findFirst()
+                .orElse(null));
     }
 
-    // READ - Récupérer un avis avec une réservation déjà chargée
-    public Avis trouverPour(Reservation r)
+    public Avis trouverPour(Reservation reservation)
             throws SQLException {
 
-        String sql = """
-                SELECT id, note, commentaire, date_publication
-                FROM avis
-                WHERE reservation_id = ?
-                """;
-
-        try (Connection c = ConnexionBD.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
-
-            ps.setLong(1, r.getId());
-
-            try (ResultSet rs = ps.executeQuery()) {
-
-                if (!rs.next()) {
-                    return null;
-                }
-
-                Avis avis = new Avis(
-                        rs.getLong("id"),
-                        rs.getInt("note"),
-                        rs.getString("commentaire"),
-                        r
-                );
-
-                avis.setDatePublication(
-                        rs.getTimestamp("date_publication")
-                                .toLocalDateTime()
-                );
-
-                return avis;
-            }
-        }
+        return trouverParReservation(
+                reservation.getId()
+        );
     }
 
-    // UPDATE - Modifier un avis
+    // UPDATE
     public void modifier(Avis avis)
             throws SQLException {
 
-        String sql = "UPDATE avis SET note = ?, commentaire = ? "
-                + CONDITION_AUTEUR;
+        transaction(em -> {
 
-        try (Connection c = ConnexionBD.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
+            Avis existant = verifierAuteur(em, avis);
 
-            ps.setInt(1, avis.getNote());
+            existant.modifier(
+                    avis.getNote(),
+                    avis.getCommentaire()
+            );
 
-            ps.setString(2, avis.getCommentaire());
-
-            executerPourAuteur(ps, 3, avis);
-        }
+            return null;
+        });
     }
 
-    // DELETE - Supprimer un avis
+    // DELETE
     public void supprimer(Avis avis)
             throws SQLException {
 
-        String sql = "DELETE FROM avis "
-                + CONDITION_AUTEUR;
+        transaction(em -> {
 
-        try (Connection c = ConnexionBD.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
+            Avis existant = verifierAuteur(em, avis);
 
-            executerPourAuteur(ps, 1, avis);
-        }
+            em.remove(existant);
+
+            return null;
+        });
     }
 
-    // Vérifier l'auteur et exécuter la modification
-    private void executerPourAuteur(
-            PreparedStatement ps,
-            int debut,
-            Avis avis)
-            throws SQLException {
+    private Avis verifierAuteur(
+            EntityManager em,
+            Avis avis) {
 
-        Reservation r = avis.getReservation();
+        Avis existant = em.find(
+                Avis.class,
+                avis.getId(),
+                LockModeType.PESSIMISTIC_WRITE
+        );
 
-        ps.setLong(debut, avis.getId());
-
-        ps.setLong(debut + 1, r.getId());
-
-        ps.setLong(debut + 2, r.getLocataire().getId());
-
-        if (ps.executeUpdate() != 1) {
+        if (existant == null
+                || !existant.getReservation().getId()
+                .equals(avis.getReservation().getId())
+                || existant.getReservation().getStatut()
+                != StatutReservation.TERMINEE
+                || !existant.getReservation()
+                .getLocataire().getId()
+                .equals(avis.getReservation()
+                        .getLocataire().getId())) {
 
             throw new IllegalArgumentException(
-                    "Cet avis est introuvable ou n'est plus modifiable."
+                    "Avis introuvable ou non modifiable."
             );
         }
+
+        return existant;
     }
 }
