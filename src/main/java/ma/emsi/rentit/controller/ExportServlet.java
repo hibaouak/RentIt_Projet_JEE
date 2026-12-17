@@ -6,6 +6,7 @@ import jakarta.servlet.http.*;
 import ma.emsi.rentit.metier.Utilisateur;
 import ma.emsi.rentit.metier.Proprietaire;
 import ma.emsi.rentit.metier.StatutReservation;
+
 import ma.emsi.rentit.service.ReservationService;
 
 import java.io.IOException;
@@ -31,6 +32,7 @@ public class ExportServlet extends HttpServlet {
             response.sendRedirect(
                     request.getContextPath() + "/connexion"
             );
+
             return;
         }
 
@@ -39,25 +41,38 @@ public class ExportServlet extends HttpServlet {
 
         if (!(utilisateur instanceof Proprietaire)) {
 
-            response.sendError(403,
-                    "Accès réservé aux propriétaires.");
+            response.sendError(
+                    403,
+                    "Accès réservé aux propriétaires."
+            );
+
             return;
         }
 
         try {
 
+            // Récupérer les statistiques
             long enAttente = service.compterParStatut(
-                    utilisateur, StatutReservation.EN_ATTENTE
+                    utilisateur,
+                    StatutReservation.EN_ATTENTE
             );
 
             long confirmees = service.compterParStatut(
-                    utilisateur, StatutReservation.CONFIRMEE
+                    utilisateur,
+                    StatutReservation.CONFIRMEE
+            );
+
+            long refusees = service.compterParStatut(
+                    utilisateur,
+                    StatutReservation.REFUSEE
             );
 
             long terminees = service.compterParStatut(
-                    utilisateur, StatutReservation.TERMINEE
+                    utilisateur,
+                    StatutReservation.TERMINEE
             );
 
+            // Configuration du fichier CSV
             response.setContentType("text/csv");
             response.setCharacterEncoding("UTF-8");
 
@@ -68,15 +83,23 @@ public class ExportServlet extends HttpServlet {
 
             PrintWriter writer = response.getWriter();
 
+            // Compatibilité des accents avec Excel
             writer.write('\uFEFF');
 
+            // En-tête du fichier CSV
             writer.println("Statut;Nombre");
+
+            // Données
             writer.println("En attente;" + enAttente);
             writer.println("Confirmées;" + confirmees);
+            writer.println("Refusées;" + refusees);
             writer.println("Terminées;" + terminees);
 
-            writer.println("Total;" +
-                    (enAttente + confirmees + terminees));
+            // Total des réservations
+            writer.println(
+                    "Total;" +
+                            (enAttente + confirmees + refusees + terminees)
+            );
 
             writer.flush();
 
@@ -84,8 +107,10 @@ public class ExportServlet extends HttpServlet {
 
             log("Erreur pendant l'export CSV", e);
 
-            response.sendError(500,
-                    "Impossible d'exporter les statistiques.");
+            response.sendError(
+                    500,
+                    "Impossible d'exporter les statistiques."
+            );
         }
     }
 }

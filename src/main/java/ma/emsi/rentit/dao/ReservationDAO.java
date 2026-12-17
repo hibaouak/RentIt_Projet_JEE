@@ -104,6 +104,43 @@ public class ReservationDAO {
             ps.executeUpdate();
         }
     }
+    public boolean refuserSiEnAttente(
+            Long reservationId,
+            Long proprietaireId)
+            throws SQLException {
+
+        String sql = """
+            UPDATE reservation
+            SET statut = ?
+            WHERE id = ?
+              AND statut = ?
+              AND EXISTS (
+                  SELECT 1
+                  FROM annonce a
+                  WHERE a.id = reservation.annonce_id
+                    AND a.proprietaire_id = ?
+              )
+            """;
+
+        try (Connection connexion = ConnexionBD.getConnection();
+             PreparedStatement ps =
+                     connexion.prepareStatement(sql)) {
+
+            ps.setString(
+                    1, StatutReservation.REFUSEE.name()
+            );
+
+            ps.setLong(2, reservationId);
+
+            ps.setString(
+                    3, StatutReservation.EN_ATTENTE.name()
+            );
+
+            ps.setLong(4, proprietaireId);
+
+            return ps.executeUpdate() == 1;
+        }
+    }
 
     public boolean existeChevauchementConfirme(
             Long annonceId,

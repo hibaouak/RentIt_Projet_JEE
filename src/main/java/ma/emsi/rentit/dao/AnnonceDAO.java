@@ -6,6 +6,7 @@ import ma.emsi.rentit.util.ConnexionBD;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.math.BigDecimal;
 
 public class AnnonceDAO {
 
@@ -165,5 +166,80 @@ public class AnnonceDAO {
         annonce.setActive(rs.getBoolean("active"));
 
         return annonce;
+    }
+    public List<Annonce> rechercher(String motCle,
+                                    BigDecimal prixMin,
+                                    BigDecimal prixMax,
+                                    String tri)
+            throws SQLException {
+
+        List<Annonce> annonces = new ArrayList<>();
+
+        StringBuilder sql = new StringBuilder(
+                "SELECT * FROM annonce WHERE active = TRUE"
+        );
+
+        List<Object> parametres = new ArrayList<>();
+
+        // Recherche par titre ou description
+        if (motCle != null && !motCle.isBlank()) {
+
+            sql.append(" AND (titre LIKE ? OR description LIKE ?)");
+
+            String recherche = "%" + motCle.trim() + "%";
+
+            parametres.add(recherche);
+            parametres.add(recherche);
+        }
+
+        // Filtre par prix minimum
+        if (prixMin != null) {
+
+            sql.append(" AND prix_par_jour >= ?");
+
+            parametres.add(prixMin);
+        }
+
+        // Filtre par prix maximum
+        if (prixMax != null) {
+
+            sql.append(" AND prix_par_jour <= ?");
+
+            parametres.add(prixMax);
+        }
+
+        // Tri des résultats
+        if ("asc".equals(tri)) {
+
+            sql.append(" ORDER BY prix_par_jour ASC, id DESC");
+
+        } else if ("desc".equals(tri)) {
+
+            sql.append(" ORDER BY prix_par_jour DESC, id DESC");
+
+        } else {
+
+            sql.append(" ORDER BY id DESC");
+        }
+
+        try (Connection connexion = ConnexionBD.getConnection();
+             PreparedStatement ps =
+                     connexion.prepareStatement(sql.toString())) {
+
+            for (int i = 0; i < parametres.size(); i++) {
+
+                ps.setObject(i + 1, parametres.get(i));
+            }
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                while (rs.next()) {
+
+                    annonces.add(convertir(rs));
+                }
+            }
+        }
+
+        return annonces;
     }
 }

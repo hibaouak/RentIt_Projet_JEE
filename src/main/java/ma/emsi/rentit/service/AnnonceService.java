@@ -205,4 +205,69 @@ public class AnnonceService {
 
         return prixValide;
     }
+    public List<Annonce> rechercherAnnonces(
+            String motCle,
+            BigDecimal prixMin,
+            BigDecimal prixMax,
+            String tri
+    ) throws SQLException {
+
+        if (motCle != null) {
+
+            motCle = motCle.trim();
+
+            if (motCle.length() > 200) {
+
+                throw new IllegalArgumentException(
+                        "Le mot-clé est trop long."
+                );
+            }
+        }
+
+        if (prixMin != null
+                && prixMin.compareTo(BigDecimal.ZERO) < 0) {
+
+            throw new IllegalArgumentException(
+                    "Le prix minimum ne peut pas être négatif."
+            );
+        }
+
+        if (prixMax != null
+                && prixMax.compareTo(BigDecimal.ZERO) < 0) {
+
+            throw new IllegalArgumentException(
+                    "Le prix maximum ne peut pas être négatif."
+            );
+        }
+
+        if (prixMin != null && prixMax != null
+                && prixMin.compareTo(prixMax) > 0) {
+
+            throw new IllegalArgumentException(
+                    "Le prix minimum doit être inférieur "
+                            + "ou égal au prix maximum."
+            );
+        }
+
+        if (tri == null || tri.isBlank()) {
+
+            tri = "normal";
+        }
+
+        if (!"normal".equals(tri)
+                && !"asc".equals(tri)
+                && !"desc".equals(tri)) {
+
+            throw new IllegalArgumentException(
+                    "Type de tri invalide."
+            );
+        }
+
+        return annonceDAO.rechercher(
+                motCle,
+                prixMin,
+                prixMax,
+                tri
+        );
+    }
 }

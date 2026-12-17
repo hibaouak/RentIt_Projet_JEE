@@ -4,8 +4,8 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
 
+import ma.emsi.rentit.metier.Avis;
 import ma.emsi.rentit.metier.Locataire;
-import ma.emsi.rentit.metier.Utilisateur;
 import ma.emsi.rentit.service.AvisService;
 
 import java.io.IOException;
@@ -16,24 +16,36 @@ public class AvisServlet extends HttpServlet {
 
     private final AvisService service = new AvisService();
 
+    // Afficher le formulaire d'ajout ou de modification
     @Override
     protected void doGet(HttpServletRequest request,
                          HttpServletResponse response)
             throws ServletException, IOException {
 
-        Utilisateur utilisateur = verifierAcces(request, response);
+        Locataire locataire =
+                verifierAcces(request, response);
 
-        if (utilisateur == null) {
+        if (locataire == null) {
             return;
         }
 
         try {
 
-            Long reservationId = Long.valueOf(
-                    request.getParameter("reservationId")
+            Long id = lireReservationId(request);
+
+            Avis avis = service.consulterPourFormulaire(
+                    locataire,
+                    id
             );
 
-            request.setAttribute("reservationId", reservationId);
+            request.setAttribute("reservationId", id);
+
+            request.setAttribute("avis", avis);
+
+            request.setAttribute(
+                    "mode",
+                    avis == null ? "ajouter" : "modifier"
+            );
 
             request.getRequestDispatcher(
                     "/WEB-INF/views/formulaire-avis.jsp"
@@ -42,12 +54,22 @@ public class AvisServlet extends HttpServlet {
         } catch (IllegalArgumentException e) {
 
             response.sendError(
-                    HttpServletResponse.SC_BAD_REQUEST,
-                    "Identifiant de réservation invalide."
+                    400,
+                    e.getMessage()
+            );
+
+        } catch (SQLException e) {
+
+            log("Erreur de consultation de l'avis", e);
+
+            response.sendError(
+                    500,
+                    "Impossible de charger l'avis."
             );
         }
     }
 
+    // Ajouter, modifier ou supprimer un avis
     @Override
     protected void doPost(HttpServletRequest request,
                           HttpServletResponse response)
@@ -55,36 +77,49 @@ public class AvisServlet extends HttpServlet {
 
         request.setCharacterEncoding("UTF-8");
 
-        Utilisateur utilisateur = verifierAcces(request, response);
+        Locataire locataire =
+                verifierAcces(request, response);
 
-        if (utilisateur == null) {
+        if (locataire == null) {
             return;
         }
 
         try {
 
-            Long reservationId = Long.valueOf(
-                    request.getParameter("reservationId")
-            );
+            Long id = lireReservationId(request);
 
-            int note = Integer.parseInt(
-                    request.getParameter("note")
-            );
+            String action = request.getParameter("action");
 
-            String commentaire = request.getParameter("commentaire");
-
-            if (note < 1 || note > 5) {
-                throw new IllegalArgumentException(
-                        "La note doit être comprise entre 1 et 5."
-                );
+            // Compatibilité avec le formulaire d'ajout initial
+            if (action == null) {
+                action = "ajouter";
             }
 
-            service.ajouter(
-                    utilisateur,
-                    reservationId,
-                    note,
-                    commentaire
-            );
+            switch (action) {
+
+                case "ajouter" -> service.ajouter(
+                        locataire,
+                        id,
+                        lireNote(request),
+                        request.getParameter("commentaire")
+                );
+
+                case "modifier" -> service.modifier(
+                        locataire,
+                        id,
+                        lireNote(request),
+                        request.getParameter("commentaire")
+                );
+
+                case "supprimer" -> service.supprimer(
+                        locataire,
+                        id
+                );
+
+                default -> throw new IllegalArgumentException(
+                        "Action inconnue."
+                );
+            }
 
             response.sendRedirect(
                     request.getContextPath()
@@ -93,30 +128,76 @@ public class AvisServlet extends HttpServlet {
 
         } catch (IllegalArgumentException e) {
 
-            request.setAttribute("erreur", e.getMessage());
+            request.setAttribute(
+                    "erreur",
+                    e.getMessage()
+            );
 
             doGet(request, response);
 
         } catch (SQLException e) {
 
-            log("Erreur pendant l'ajout de l'avis", e);
+            log("Erreur de gestion de l'avis", e);
 
             response.sendError(
-                    HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
-                    "Impossible d'enregistrer l'avis."
+                    500,
+                    "Impossible de traiter l'avis."
             );
         }
     }
 
-    private Utilisateur verifierAcces(
+    // Récupérer et valider l'identifiant de réservation
+    private Long lireReservationId(
+            HttpServletRequest request) {
+
+        try {
+
+            long id = Long.parseLong(
+                    request.getParameter("reservationId")
+            );
+
+            if (id > 0) {
+                return id;
+            }
+
+        } catch (NumberFormatException e) {
+
+            // Identifiant absent ou incorrect
+        }
+
+        throw new IllegalArgumentException(
+                "Identifiant de réservation invalide."
+        );
+    }
+
+    // Récupérer et valider la note
+    private int lireNote(HttpServletRequest request) {
+
+        String note = request.getParameter("note");
+
+        if (note == null || !note.matches("[1-5]")) {
+
+            throw new IllegalArgumentException(
+                    "La note doit être comprise entre 1 et 5."
+            );
+        }
+
+        return Integer.parseInt(note);
+    }
+
+    // Vérifier la connexion et le rôle
+    private Locataire verifierAcces(
             HttpServletRequest request,
             HttpServletResponse response)
             throws IOException {
 
         HttpSession session = request.getSession(false);
 
-        if (session == null
-                || session.getAttribute("utilisateur") == null) {
+        Object utilisateur = session == null
+                ? null
+                : session.getAttribute("utilisateur");
+
+        if (utilisateur == null) {
 
             response.sendRedirect(
                     request.getContextPath() + "/connexion"
@@ -125,19 +206,16 @@ public class AvisServlet extends HttpServlet {
             return null;
         }
 
-        Utilisateur utilisateur =
-                (Utilisateur) session.getAttribute("utilisateur");
-
-        if (!(utilisateur instanceof Locataire)) {
+        if (!(utilisateur instanceof Locataire locataire)) {
 
             response.sendError(
-                    HttpServletResponse.SC_FORBIDDEN,
+                    403,
                     "Accès réservé aux locataires."
             );
 
             return null;
         }
 
-        return utilisateur;
+        return locataire;
     }
 }

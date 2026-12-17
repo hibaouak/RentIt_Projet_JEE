@@ -7,6 +7,7 @@ import jakarta.servlet.http.*;
 import ma.emsi.rentit.metier.Utilisateur;
 import ma.emsi.rentit.metier.Proprietaire;
 import ma.emsi.rentit.metier.StatutReservation;
+
 import ma.emsi.rentit.service.ReservationService;
 import ma.emsi.rentit.service.AnnonceService;
 
@@ -35,6 +36,7 @@ public class StatistiqueServlet extends HttpServlet {
             response.sendRedirect(
                     request.getContextPath() + "/connexion"
             );
+
             return;
         }
 
@@ -43,30 +45,53 @@ public class StatistiqueServlet extends HttpServlet {
 
         if (!(utilisateur instanceof Proprietaire)) {
 
-            response.sendError(403,
-                    "Accès réservé aux propriétaires.");
+            response.sendError(
+                    403,
+                    "Accès réservé aux propriétaires."
+            );
+
             return;
         }
 
         try {
 
-            long enAttente = reservationService.compterParStatut(
-                    utilisateur, StatutReservation.EN_ATTENTE
-            );
+            // Réservations en attente
+            long enAttente =
+                    reservationService.compterParStatut(
+                            utilisateur,
+                            StatutReservation.EN_ATTENTE
+                    );
 
-            long confirmees = reservationService.compterParStatut(
-                    utilisateur, StatutReservation.CONFIRMEE
-            );
+            // Réservations confirmées
+            long confirmees =
+                    reservationService.compterParStatut(
+                            utilisateur,
+                            StatutReservation.CONFIRMEE
+                    );
 
-            long terminees = reservationService.compterParStatut(
-                    utilisateur, StatutReservation.TERMINEE
-            );
+            // Réservations refusées
+            long refusees =
+                    reservationService.compterParStatut(
+                            utilisateur,
+                            StatutReservation.REFUSEE
+                    );
 
+            // Réservations terminées
+            long terminees =
+                    reservationService.compterParStatut(
+                            utilisateur,
+                            StatutReservation.TERMINEE
+                    );
+
+            // Nombre d'annonces du propriétaire
             int nbAnnonces = annonceService
-                    .consulterMesAnnonces(utilisateur).size();
+                    .consulterMesAnnonces(utilisateur)
+                    .size();
 
+            // Envoyer les données à la JSP
             request.setAttribute("enAttente", enAttente);
             request.setAttribute("confirmees", confirmees);
+            request.setAttribute("refusees", refusees);
             request.setAttribute("terminees", terminees);
             request.setAttribute("nbAnnonces", nbAnnonces);
 
@@ -78,8 +103,10 @@ public class StatistiqueServlet extends HttpServlet {
 
             log("Erreur des statistiques", e);
 
-            response.sendError(500,
-                    "Impossible de charger les statistiques.");
+            response.sendError(
+                    500,
+                    "Impossible de charger les statistiques."
+            );
         }
     }
 }

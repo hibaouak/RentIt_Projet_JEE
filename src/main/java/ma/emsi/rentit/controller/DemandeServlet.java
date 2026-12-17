@@ -17,12 +17,14 @@ public class DemandeServlet extends HttpServlet {
     private final ReservationService service =
             new ReservationService();
 
+    // Afficher les demandes reçues
     @Override
     protected void doGet(HttpServletRequest request,
                          HttpServletResponse response)
             throws ServletException, IOException {
 
-        Utilisateur utilisateur = verifierAcces(request, response);
+        Utilisateur utilisateur =
+                verifierAcces(request, response);
 
         if (utilisateur == null) {
             return;
@@ -50,6 +52,7 @@ public class DemandeServlet extends HttpServlet {
         }
     }
 
+    // Traiter une demande de réservation
     @Override
     protected void doPost(HttpServletRequest request,
                           HttpServletResponse response)
@@ -57,7 +60,8 @@ public class DemandeServlet extends HttpServlet {
 
         request.setCharacterEncoding("UTF-8");
 
-        Utilisateur utilisateur = verifierAcces(request, response);
+        Utilisateur utilisateur =
+                verifierAcces(request, response);
 
         if (utilisateur == null) {
             return;
@@ -74,6 +78,13 @@ public class DemandeServlet extends HttpServlet {
             if ("confirmer".equals(action)) {
 
                 service.confirmer(
+                        utilisateur,
+                        reservationId
+                );
+
+            } else if ("refuser".equals(action)) {
+
+                service.refuser(
                         utilisateur,
                         reservationId
                 );
@@ -99,7 +110,10 @@ public class DemandeServlet extends HttpServlet {
 
         } catch (IllegalArgumentException e) {
 
-            request.setAttribute("erreur", e.getMessage());
+            request.setAttribute(
+                    "erreur",
+                    e.getMessage()
+            );
 
             doGet(request, response);
 
@@ -114,6 +128,7 @@ public class DemandeServlet extends HttpServlet {
         }
     }
 
+    // Vérifier les droits d'accès
     private Utilisateur verifierAcces(
             HttpServletRequest request,
             HttpServletResponse response)

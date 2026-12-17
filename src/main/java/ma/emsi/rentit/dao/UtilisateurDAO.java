@@ -6,42 +6,43 @@ import ma.emsi.rentit.metier.Role;
 import ma.emsi.rentit.metier.Utilisateur;
 import ma.emsi.rentit.util.ConnexionBD;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
+import java.sql.*;
 
 public class UtilisateurDAO {
 
-    public void ajouter(Utilisateur utilisateur) throws SQLException {
+    // CREATE
+    public void ajouter(Utilisateur utilisateur)
+            throws SQLException {
 
         String sql = """
                 INSERT INTO utilisateur
-                    (nom, email, mot_de_passe_hash, role)
+                (nom, email, mot_de_passe_hash, role)
                 VALUES (?, ?, ?, ?)
                 """;
 
         try (Connection connexion = ConnexionBD.getConnection();
-             PreparedStatement statement = connexion.prepareStatement(
+             PreparedStatement ps = connexion.prepareStatement(
                      sql, Statement.RETURN_GENERATED_KEYS)) {
 
-            statement.setString(1, utilisateur.getNom());
-            statement.setString(2, utilisateur.getEmail());
-            statement.setString(3, utilisateur.getMotDePasseHash());
-            statement.setString(4, utilisateur.getRole().name());
+            ps.setString(1, utilisateur.getNom());
+            ps.setString(2, utilisateur.getEmail());
+            ps.setString(3, utilisateur.getMotDePasseHash());
+            ps.setString(4, utilisateur.getRole().name());
 
-            statement.executeUpdate();
+            ps.executeUpdate();
 
-            try (ResultSet resultat = statement.getGeneratedKeys()) {
-                if (resultat.next()) {
-                    utilisateur.setId(resultat.getLong(1));
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+
+                if (rs.next()) {
+                    utilisateur.setId(rs.getLong(1));
                 }
             }
         }
     }
 
-    public Utilisateur trouverParEmail(String email) throws SQLException {
+    // READ : recherche par email
+    public Utilisateur trouverParEmail(String email)
+            throws SQLException {
 
         String sql = """
                 SELECT id, nom, email, mot_de_passe_hash, role
@@ -50,15 +51,15 @@ public class UtilisateurDAO {
                 """;
 
         try (Connection connexion = ConnexionBD.getConnection();
-             PreparedStatement statement =
+             PreparedStatement ps =
                      connexion.prepareStatement(sql)) {
 
-            statement.setString(1, email);
+            ps.setString(1, email);
 
-            try (ResultSet resultat = statement.executeQuery()) {
+            try (ResultSet rs = ps.executeQuery()) {
 
-                if (resultat.next()) {
-                    return convertirEnUtilisateur(resultat);
+                if (rs.next()) {
+                    return convertirEnUtilisateur(rs);
                 }
             }
         }
@@ -66,62 +67,101 @@ public class UtilisateurDAO {
         return null;
     }
 
-    private Utilisateur convertirEnUtilisateur(ResultSet resultat)
+    // READ : recherche par ID
+    public Utilisateur trouverParId(Long id)
             throws SQLException {
 
-        Role role = Role.valueOf(resultat.getString("role"));
-
-        Utilisateur utilisateur;
-
-        if (role == Role.LOCATAIRE) {
-            utilisateur = new Locataire();
-        } else {
-            utilisateur = new Proprietaire();
-        }
-
-        utilisateur.setId(resultat.getLong("id"));
-        utilisateur.setNom(resultat.getString("nom"));
-        utilisateur.setEmail(resultat.getString("email"));
-        utilisateur.setMotDePasseHash(
-                resultat.getString("mot_de_passe_hash")
-        );
-
-        return utilisateur;
-    }
-    public Utilisateur trouverParId(Long id) throws SQLException {
-
-        String sql = "SELECT * FROM utilisateur WHERE id = ?";
+        String sql = """
+                SELECT id, nom, email, mot_de_passe_hash, role
+                FROM utilisateur
+                WHERE id = ?
+                """;
 
         try (Connection connexion = ConnexionBD.getConnection();
-             PreparedStatement ps = connexion.prepareStatement(sql)) {
+             PreparedStatement ps =
+                     connexion.prepareStatement(sql)) {
 
             ps.setLong(1, id);
 
             try (ResultSet rs = ps.executeQuery()) {
+
                 if (rs.next()) {
-
-                    Utilisateur utilisateur;
-
-                    Role role = Role.valueOf(rs.getString("role"));
-
-                    if (role == Role.LOCATAIRE) {
-                        utilisateur = new Locataire();
-                    } else {
-                        utilisateur = new Proprietaire();
-                    }
-
-                    utilisateur.setId(rs.getLong("id"));
-                    utilisateur.setNom(rs.getString("nom"));
-                    utilisateur.setEmail(rs.getString("email"));
-                    utilisateur.setMotDePasseHash(
-                            rs.getString("mot_de_passe_hash")
-                    );
-
-                    return utilisateur;
+                    return convertirEnUtilisateur(rs);
                 }
             }
         }
 
         return null;
+    }
+
+    // UPDATE : modification du profil
+    public boolean modifierProfil(Long id,
+                                  String nom,
+                                  String email)
+            throws SQLException {
+
+        String sql = """
+                UPDATE utilisateur
+                SET nom = ?, email = ?
+                WHERE id = ?
+                """;
+
+        try (Connection connexion = ConnexionBD.getConnection();
+             PreparedStatement ps =
+                     connexion.prepareStatement(sql)) {
+
+            ps.setString(1, nom);
+            ps.setString(2, email);
+            ps.setLong(3, id);
+
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    // DELETE : suppression du compte
+    public boolean supprimer(Long id)
+            throws SQLException {
+
+        String sql = """
+                DELETE FROM utilisateur
+                WHERE id = ?
+                """;
+
+        try (Connection connexion = ConnexionBD.getConnection();
+             PreparedStatement ps =
+                     connexion.prepareStatement(sql)) {
+
+            ps.setLong(1, id);
+
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    // Conversion du résultat SQL en objet Java
+    private Utilisateur convertirEnUtilisateur(ResultSet rs)
+            throws SQLException {
+
+        Role role = Role.valueOf(rs.getString("role"));
+
+        Utilisateur utilisateur;
+
+        if (role == Role.LOCATAIRE) {
+
+            utilisateur = new Locataire();
+
+        } else {
+
+            utilisateur = new Proprietaire();
+        }
+
+        utilisateur.setId(rs.getLong("id"));
+        utilisateur.setNom(rs.getString("nom"));
+        utilisateur.setEmail(rs.getString("email"));
+
+        utilisateur.setMotDePasseHash(
+                rs.getString("mot_de_passe_hash")
+        );
+
+        return utilisateur;
     }
 }
