@@ -5,8 +5,12 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
     <title>Mes annonces | RentIt</title>
 
     <link rel="stylesheet"
@@ -14,6 +18,7 @@
 
     <link rel="stylesheet"
           href="${pageContext.request.contextPath}/assets/css/proprietaire.css">
+
 </head>
 
 <body class="owner-page">
@@ -23,36 +28,50 @@
 <main class="container owner-main">
 
     <header class="owner-heading">
+
         <div>
-            <span class="owner-eyebrow">Mon materiel</span>
+
+            <span class="owner-eyebrow">
+                Mon matériel
+            </span>
+
             <h1>Mes annonces</h1>
 
             <p class="owner-subtitle">
-                Publiez et gerez votre materiel en location.
+                Publiez et gérez votre matériel en location.
             </p>
+
         </div>
 
         <a class="btn btn-primary"
            href="${pageContext.request.contextPath}/annonces?action=ajouter">
+
             + Ajouter une annonce
+
         </a>
+
     </header>
 
     <c:if test="${not empty erreur}">
+
         <div class="alert-error">
-            <c:out value="${erreur}" />
+            <c:out value="${erreur}"/>
         </div>
+
     </c:if>
 
     <section class="owner-panel">
 
         <c:choose>
+
             <c:when test="${empty annonces}">
+
                 <h2>Votre catalogue commence ici</h2>
 
                 <p class="owner-subtitle">
-                    Ajoutez votre premiere annonce pour proposer du materiel.
+                    Ajoutez votre première annonce pour proposer du matériel.
                 </p>
+
             </c:when>
 
             <c:otherwise>
@@ -63,68 +82,100 @@
                      tabindex="0">
 
                     <table class="owner-annonces-table">
+
                         <thead>
+
                         <tr>
+
                             <th scope="col">Photo</th>
-                            <th scope="col">Materiel</th>
+                            <th scope="col">Matériel</th>
                             <th scope="col">Description</th>
                             <th scope="col">Prix / jour</th>
-                            <th scope="col">Etat</th>
+                            <th scope="col">État</th>
                             <th scope="col">Actions</th>
+
                         </tr>
+
                         </thead>
 
                         <tbody>
+
                         <c:forEach items="${annonces}" var="a">
+
                             <tr>
+
                                 <td>
+
                                     <c:choose>
-                                        <c:when test="${not empty a.photo}">
+
+                                        <c:when test="${not empty a.image}">
+
                                             <img class="owner-product-photo"
-                                                 src="${pageContext.request.contextPath}/photos/${a.photo}"
+                                                 src="${pageContext.request.contextPath}/photos/<c:out value='${a.image}'/>"
                                                  alt="<c:out value='${a.titre}'/>"
                                                  loading="lazy">
+
                                         </c:when>
 
                                         <c:otherwise>
+
                                             <span class="owner-subtitle">
                                                 Sans photo
                                             </span>
+
                                         </c:otherwise>
+
                                     </c:choose>
+
                                 </td>
 
                                 <td>
+
                                     <strong>
-                                        <c:out value="${a.titre}" />
+                                        <c:out value="${a.titre}"/>
                                     </strong>
+
                                 </td>
 
                                 <td>
-                                    <c:out value="${a.description}" />
+
+                                    <c:out value="${a.description}"/>
+
                                 </td>
 
                                 <td>
+
                                     <fmt:formatNumber
                                             value="${a.prixParJour}"
                                             minFractionDigits="2"
-                                            maxFractionDigits="2" /> DH
+                                            maxFractionDigits="2"/> DH
+
                                 </td>
 
                                 <td>
+
                                     <span class="owner-badge">
-                                        ${a.active ? 'Active' : 'Retiree'}
+
+                                            ${a.active ? 'Active' : 'Retirée'}
+
                                     </span>
+
                                 </td>
 
                                 <td>
+
                                     <p>
+
                                         <a href="${pageContext.request.contextPath}/annonces?action=modifier&amp;id=${a.id}">
+
                                             Modifier
+
                                         </a>
+
                                     </p>
 
                                     <c:if test="${a.active}">
+
                                         <form method="post"
                                               action="${pageContext.request.contextPath}/annonces">
 
@@ -142,9 +193,13 @@
 
                                             <button type="submit"
                                                     class="btn btn-outline">
+
                                                 Retirer
+
                                             </button>
+
                                         </form>
+
                                     </c:if>
 
                                     <form method="post"
@@ -157,28 +212,37 @@
 
                                         <button type="submit"
                                                 class="btn btn-danger">
+
                                             Supprimer
+
                                         </button>
+
                                     </form>
+
                                 </td>
+
                             </tr>
+
                         </c:forEach>
+
                         </tbody>
+
                     </table>
 
                 </div>
 
                 <p class="owner-subtitle">
-                    Sur petit ecran, faites defiler le tableau horizontalement.
+                    Sur petit écran, faites défiler le tableau horizontalement.
                 </p>
 
                 <p class="owner-subtitle">
                     Retirer masque une annonce du catalogue et conserve
-                    son historique. La suppression depend des conditions
+                    son historique. La suppression dépend des conditions
                     du service.
                 </p>
 
             </c:otherwise>
+
         </c:choose>
 
     </section>

@@ -14,7 +14,7 @@ public class AnnonceService {
 
     private final AnnonceDAO annonceDAO = new AnnonceDAO();
 
-    // Ajout sans photo : compatibilite avec les anciens appels.
+    // Ajout sans image
     public Annonce ajouter(Utilisateur utilisateur,
                            String titre,
                            String description,
@@ -30,12 +30,12 @@ public class AnnonceService {
         );
     }
 
-    // Ajout avec photo.
+    // Ajout avec image
     public Annonce ajouter(Utilisateur utilisateur,
                            String titre,
                            String description,
                            BigDecimal prixParJour,
-                           String photo)
+                           String image)
             throws SQLException {
 
         Proprietaire proprietaire = verifierProprietaire(utilisateur);
@@ -51,14 +51,14 @@ public class AnnonceService {
                 proprietaire
         );
 
-        annonce.setPhoto(photo);
+        annonce.setImage(image);
 
         annonceDAO.ajouter(annonce);
 
         return annonce;
     }
 
-    // Modification sans changement de photo.
+    // Modification sans changement d'image
     public void modifier(Utilisateur utilisateur,
                          Long annonceId,
                          String titre,
@@ -76,21 +76,22 @@ public class AnnonceService {
         );
     }
 
-    // Modification avec une nouvelle photo facultative.
+    // Modification avec une nouvelle image facultative
     public void modifier(Utilisateur utilisateur,
                          Long annonceId,
                          String titre,
                          String description,
                          BigDecimal prixParJour,
-                         String nouvellePhoto)
+                         String nouvelleImage)
             throws SQLException {
 
         Proprietaire proprietaire = verifierProprietaire(utilisateur);
 
         Annonce annonce = chargerAnnonce(annonceId);
-        verifierAppartenance(annonce, proprietaire);
 
+        verifierAppartenance(annonce, proprietaire);
         verifierTextes(titre, description);
+
         BigDecimal prix = verifierPrix(prixParJour);
 
         annonce.modifier(
@@ -99,29 +100,34 @@ public class AnnonceService {
                 prix
         );
 
-        // Conserver l'ancienne photo si aucun fichier n'est fourni.
-        if (nouvellePhoto != null) {
-            annonce.setPhoto(nouvellePhoto);
+        // Conserver l'ancienne image si aucun fichier n'est fourni
+        if (nouvelleImage != null && !nouvelleImage.isBlank()) {
+            annonce.setImage(nouvelleImage);
         }
 
         annonceDAO.modifier(annonce);
     }
 
+    // Retirer une annonce
     public void retirer(Utilisateur utilisateur, Long annonceId)
             throws SQLException {
 
         Proprietaire proprietaire = verifierProprietaire(utilisateur);
 
         Annonce annonce = chargerAnnonce(annonceId);
+
         verifierAppartenance(annonce, proprietaire);
 
         annonceDAO.retirer(annonceId, proprietaire.getId());
     }
 
+    // Consulter le catalogue
     public List<Annonce> consulterCatalogue() throws SQLException {
+
         return annonceDAO.listerActives();
     }
 
+    // Consulter le détail d'une annonce
     public Annonce consulterAnnonce(Long annonceId)
             throws SQLException {
 
@@ -136,6 +142,7 @@ public class AnnonceService {
         return annonce;
     }
 
+    // Consulter les annonces du propriétaire connecté
     public List<Annonce> consulterMesAnnonces(Utilisateur utilisateur)
             throws SQLException {
 
@@ -146,6 +153,7 @@ public class AnnonceService {
         );
     }
 
+    // Consulter une annonce appartenant au propriétaire
     public Annonce consulterMonAnnonce(Utilisateur utilisateur,
                                        Long annonceId)
             throws SQLException {
@@ -153,11 +161,13 @@ public class AnnonceService {
         Proprietaire proprietaire = verifierProprietaire(utilisateur);
 
         Annonce annonce = chargerAnnonce(annonceId);
+
         verifierAppartenance(annonce, proprietaire);
 
         return annonce;
     }
 
+    // Vérifier le rôle du propriétaire
     private Proprietaire verifierProprietaire(Utilisateur utilisateur) {
 
         if (!(utilisateur instanceof Proprietaire)
@@ -171,6 +181,7 @@ public class AnnonceService {
         return (Proprietaire) utilisateur;
     }
 
+    // Charger une annonce depuis la base
     private Annonce chargerAnnonce(Long annonceId)
             throws SQLException {
 
@@ -191,6 +202,7 @@ public class AnnonceService {
         return annonce;
     }
 
+    // Vérifier que l'annonce appartient au propriétaire
     private void verifierAppartenance(Annonce annonce,
                                       Proprietaire proprietaire) {
 
@@ -203,6 +215,7 @@ public class AnnonceService {
         }
     }
 
+    // Vérifier le titre et la description
     private void verifierTextes(String titre, String description) {
 
         if (titre == null || titre.isBlank()) {
@@ -224,6 +237,7 @@ public class AnnonceService {
         }
     }
 
+    // Vérifier le prix
     private BigDecimal verifierPrix(BigDecimal prix) {
 
         if (prix == null || prix.compareTo(BigDecimal.ZERO) <= 0) {
@@ -235,15 +249,22 @@ public class AnnonceService {
         BigDecimal prixValide;
 
         try {
-            prixValide = prix.setScale(2, RoundingMode.UNNECESSARY);
+
+            prixValide = prix.setScale(
+                    2,
+                    RoundingMode.UNNECESSARY
+            );
 
         } catch (ArithmeticException e) {
+
             throw new IllegalArgumentException(
                     "Le prix doit comporter au maximum deux décimales."
             );
         }
 
-        if (prixValide.compareTo(new BigDecimal("99999999.99")) > 0) {
+        if (prixValide.compareTo(
+                new BigDecimal("99999999.99")) > 0) {
+
             throw new IllegalArgumentException(
                     "Le prix dépasse le montant maximal autorisé."
             );
@@ -252,6 +273,7 @@ public class AnnonceService {
         return prixValide;
     }
 
+    // Recherche et filtrage des annonces
     public List<Annonce> rechercherAnnonces(
             String motCle,
             BigDecimal prixMin,
@@ -260,6 +282,7 @@ public class AnnonceService {
             throws SQLException {
 
         if (motCle != null) {
+
             motCle = motCle.trim();
 
             if (motCle.length() > 200) {

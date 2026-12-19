@@ -26,6 +26,8 @@ public class Avis {
     @JoinColumn(name = "reservation_id",
             nullable = false, unique = true)
     private Reservation reservation;
+    @Column(name = "visible", nullable = false)
+    private boolean visible = true;
 
     public Avis() {
     }
@@ -108,5 +110,12 @@ public class Avis {
         }
 
         this.reservation = reservation;
+    }
+    public boolean isVisible() {
+        return visible;
+    }
+
+    public void setVisible(boolean visible) {
+        this.visible = visible;
     }
 }

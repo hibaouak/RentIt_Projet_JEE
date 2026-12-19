@@ -7,7 +7,6 @@ import jakarta.servlet.http.*;
 import ma.emsi.rentit.metier.Administrateur;
 import ma.emsi.rentit.metier.Role;
 import ma.emsi.rentit.metier.Utilisateur;
-
 import ma.emsi.rentit.service.AdministrateurService;
 
 import java.io.IOException;
@@ -56,11 +55,19 @@ public class AdminServlet extends HttpServlet {
 
         try {
 
+            // Statistiques globales
             request.setAttribute(
                     "stats",
                     service.consulterStatistiques(utilisateur)
             );
 
+            // Réservations récentes
+            request.setAttribute(
+                    "reservationsRecentes",
+                    service.consulterReservationsRecentes(utilisateur)
+            );
+
+            // Afficher le tableau de bord
             request.getRequestDispatcher(
                     "/WEB-INF/views/admin-dashboard.jsp"
             ).forward(request, response);
@@ -78,7 +85,7 @@ public class AdminServlet extends HttpServlet {
 
             response.sendError(
                     HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
-                    "Impossible de charger les statistiques."
+                    "Impossible de charger le tableau de bord."
             );
         }
     }

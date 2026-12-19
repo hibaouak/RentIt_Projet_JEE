@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 
 <!DOCTYPE html>
 <html lang="fr">
@@ -31,7 +32,25 @@
 
 <jsp:include page="components/navbar-admin.jsp"/>
 
-<main class="container page-espace">
+<c:set var="ctx"
+       value="${pageContext.request.contextPath}"/>
+
+<c:set var="total"
+       value="${stats.nbReservations gt 0
+                ? stats.nbReservations : 1}"/>
+
+<c:set var="p1"
+       value="${stats.confirmees * 100.0 / total}"/>
+
+<c:set var="p2"
+       value="${(stats.confirmees + stats.terminees) * 100.0 / total}"/>
+
+<c:set var="p3"
+       value="${(stats.confirmees + stats.terminees + stats.enAttente) * 100.0 / total}"/>
+
+<main class="container page-espace admin-dashboard">
+
+  <!-- Bienvenue -->
 
   <div class="admin-welcome">
 
@@ -43,7 +62,11 @@
 
         Bienvenue,
 
-        <c:out value="${sessionScope.utilisateur.nom}"/>
+        <strong>
+          <c:out value="${sessionScope.utilisateur.nom}"/>
+        </strong>
+
+        . Voici l'état de votre plateforme.
 
       </p>
 
@@ -53,201 +76,410 @@
 
   </div>
 
-  <%-- INDICATEURS GLOBAUX --%>
+  <!-- Indicateurs -->
 
-  <div class="admin-kpi-grid">
+  <div class="dashboard-kpi-grid">
 
-    <article class="admin-kpi">
+    <a class="dashboard-kpi"
+       href="${ctx}/admin/utilisateurs">
 
-      <div class="kpi-icon">
+      <div class="dashboard-kpi-icon">
 
         <i class="fa-solid fa-users"></i>
 
       </div>
 
-      <p>Locataires</p>
+      <span class="dashboard-kpi-label">
+                Membres inscrits
+            </span>
 
-      <h2>${stats.nbLocataires}</h2>
+      <h2>
+        ${stats.nbLocataires + stats.nbProprietaires}
+      </h2>
 
-    </article>
+      <small>
+        ${stats.nbLocataires} locataires ·
+        ${stats.nbProprietaires} propriétaires
+      </small>
 
-    <article class="admin-kpi">
+    </a>
 
-      <div class="kpi-icon">
+    <a class="dashboard-kpi"
+       href="${ctx}/admin/annonces?statut=ACTIVE">
 
-        <i class="fa-solid fa-user-tie"></i>
-
-      </div>
-
-      <p>Propriétaires</p>
-
-      <h2>${stats.nbProprietaires}</h2>
-
-    </article>
-
-    <article class="admin-kpi">
-
-      <div class="kpi-icon">
+      <div class="dashboard-kpi-icon">
 
         <i class="fa-solid fa-box-open"></i>
 
       </div>
 
-      <p>Annonces actives</p>
-
-      <h2>${stats.nbAnnoncesActives}</h2>
-
-      <span class="muted">
-                Sur ${stats.nbAnnonces} annonces
+      <span class="dashboard-kpi-label">
+                Annonces actives
             </span>
 
-    </article>
+      <h2>
+        ${stats.nbAnnoncesActives}
+      </h2>
 
-    <article class="admin-kpi">
+      <small>
+        Sur ${stats.nbAnnonces} annonces
+      </small>
 
-      <div class="kpi-icon">
+    </a>
+
+    <a class="dashboard-kpi"
+       href="${ctx}/admin/reservations">
+
+      <div class="dashboard-kpi-icon">
 
         <i class="fa-solid fa-calendar-check"></i>
 
       </div>
 
-      <p>Réservations</p>
+      <span class="dashboard-kpi-label">
+                Réservations
+            </span>
 
-      <h2>${stats.nbReservations}</h2>
+      <h2>
+        ${stats.nbReservations}
+      </h2>
 
-    </article>
+      <small>
+        ${stats.enAttente} en attente
+      </small>
 
-    <article class="admin-kpi">
+    </a>
 
-      <div class="kpi-icon icon-danger">
+    <a class="dashboard-kpi"
+       href="${ctx}/admin/litiges?statut=OUVERT">
 
-        <i class="fa-solid fa-triangle-exclamation"></i>
+      <div class="dashboard-kpi-icon dashboard-icon-danger">
+
+        <i class="fa-solid fa-scale-balanced"></i>
 
       </div>
 
-      <p>Litiges ouverts</p>
+      <span class="dashboard-kpi-label">
+                Litiges ouverts
+            </span>
 
-      <h2>${stats.nbLitigesOuverts}</h2>
+      <h2>
+        ${stats.nbLitigesOuverts}
+      </h2>
 
-    </article>
+      <small>
+        ${stats.nbLitigesClotures} litiges clôturés
+      </small>
 
-    <article class="admin-kpi">
+    </a>
 
-      <div class="kpi-icon">
+    <a class="dashboard-kpi"
+       href="${ctx}/admin/avis">
+
+      <div class="dashboard-kpi-icon dashboard-icon-gold">
 
         <i class="fa-solid fa-star"></i>
 
       </div>
 
-      <p>Avis publiés</p>
+      <span class="dashboard-kpi-label">
+                Avis visibles
+            </span>
 
-      <h2>${stats.nbAvis}</h2>
+      <h2>
+        ${stats.nbAvis}
+      </h2>
 
-    </article>
+      <small>
+        ${stats.nbAvisMasques} avis masqués
+      </small>
+
+    </a>
+
+    <a class="dashboard-kpi"
+       href="${ctx}/admin/utilisateurs?statut=SUSPENDU">
+
+      <div class="dashboard-kpi-icon dashboard-icon-danger">
+
+        <i class="fa-solid fa-user-lock"></i>
+
+      </div>
+
+      <span class="dashboard-kpi-label">
+                Comptes suspendus
+            </span>
+
+      <h2>
+        ${stats.nbComptesSuspendus}
+      </h2>
+
+      <small>
+        Consulter les comptes
+      </small>
+
+    </a>
 
   </div>
 
-  <%-- STATISTIQUES DES RESERVATIONS --%>
+  <!-- Graphiques et suivi -->
 
-  <section class="espace-card">
+  <div class="dashboard-main-grid">
 
-    <h2>Répartition des réservations</h2>
+    <section class="espace-card dashboard-panel">
 
-    <c:set var="maximum"
-           value="${stats.nbReservations gt 0
-                        ? stats.nbReservations : 1}"/>
+      <div class="dashboard-panel-heading">
 
-    <div class="stat-row">
+        <div>
 
-      <div class="stat-label">
+          <h2>Répartition des réservations</h2>
 
-        <span>En attente</span>
+          <p>État global des locations</p>
 
-        <strong>${stats.enAttente}</strong>
+        </div>
 
-      </div>
-
-      <progress class="stat-progress"
-                value="${stats.enAttente}"
-                max="${maximum}"
-                style="--bar-color: #E5AB32;"
-                aria-label="Réservations en attente">
-      </progress>
-
-    </div>
-
-    <div class="stat-row">
-
-      <div class="stat-label">
-
-        <span>Confirmées</span>
-
-        <strong>${stats.confirmees}</strong>
+        <i class="fa-solid fa-chart-pie"></i>
 
       </div>
 
-      <progress class="stat-progress"
-                value="${stats.confirmees}"
-                max="${maximum}"
-                style="--bar-color: #3E9C63;"
-                aria-label="Réservations confirmées">
-      </progress>
+      <div class="dashboard-chart-layout">
 
-    </div>
+        <div class="dashboard-donut
+                            ${stats.nbReservations eq 0 ? 'donut-empty' : ''}"
 
-    <div class="stat-row">
+             style="--p1:${p1}%;
+                     --p2:${p2}%;
+                     --p3:${p3}%;"
 
-      <div class="stat-label">
+             role="img"
 
-        <span>Refusées</span>
+             aria-label="Réservations : ${stats.confirmees} confirmées,
+                     ${stats.terminees} terminées,
+                     ${stats.enAttente} en attente,
+                     ${stats.refusees} refusées">
 
-        <strong>${stats.refusees}</strong>
+          <div class="dashboard-donut-center">
+
+            <strong>${stats.nbReservations}</strong>
+
+            <span>Réservations</span>
+
+          </div>
+
+        </div>
+
+        <div class="dashboard-chart-legend">
+
+          <div class="dashboard-legend-row">
+
+            <span class="legend-dot legend-confirmee"></span>
+
+            <span>Confirmées</span>
+
+            <strong>${stats.confirmees}</strong>
+
+          </div>
+
+          <div class="dashboard-legend-row">
+
+            <span class="legend-dot legend-terminee"></span>
+
+            <span>Terminées</span>
+
+            <strong>${stats.terminees}</strong>
+
+          </div>
+
+          <div class="dashboard-legend-row">
+
+            <span class="legend-dot legend-attente"></span>
+
+            <span>En attente</span>
+
+            <strong>${stats.enAttente}</strong>
+
+          </div>
+
+          <div class="dashboard-legend-row">
+
+            <span class="legend-dot legend-refusee"></span>
+
+            <span>Refusées</span>
+
+            <strong>${stats.refusees}</strong>
+
+          </div>
+
+        </div>
 
       </div>
 
-      <progress class="stat-progress"
-                value="${stats.refusees}"
-                max="${maximum}"
-                style="--bar-color: #C74B50;"
-                aria-label="Réservations refusées">
-      </progress>
+      <a class="dashboard-link"
+         href="${ctx}/admin/reservations">
 
-    </div>
+        Toutes les réservations
 
-    <div class="stat-row">
+        <i class="fa-solid fa-arrow-right"></i>
 
-      <div class="stat-label">
+      </a>
 
-        <span>Terminées</span>
+    </section>
 
-        <strong>${stats.terminees}</strong>
+    <!-- Suivi opérationnel -->
+
+    <section class="espace-card dashboard-panel">
+
+      <div class="dashboard-panel-heading">
+
+        <div>
+
+          <h2>Suivi opérationnel</h2>
+
+          <p>État de la modération</p>
+
+        </div>
+
+        <i class="fa-solid fa-list-check"></i>
 
       </div>
 
-      <progress class="stat-progress"
-                value="${stats.terminees}"
-                max="${maximum}"
-                style="--bar-color: #5279AC;"
-                aria-label="Réservations terminées">
-      </progress>
+      <a class="dashboard-task"
+         href="${ctx}/admin/litiges?statut=OUVERT">
+
+                <span class="dashboard-task-icon task-danger">
+
+                    <i class="fa-solid fa-scale-balanced"></i>
+
+                </span>
+
+        <div>
+
+          <strong>Litiges ouverts</strong>
+
+          <small>
+            Problèmes à examiner
+          </small>
+
+        </div>
+
+        <span class="dashboard-task-count">
+
+          ${stats.nbLitigesOuverts}
+
+        </span>
+
+      </a>
+
+      <a class="dashboard-task"
+         href="${ctx}/admin/utilisateurs?statut=SUSPENDU">
+
+                <span class="dashboard-task-icon task-warning">
+
+                    <i class="fa-solid fa-user-lock"></i>
+
+                </span>
+
+        <div>
+
+          <strong>Comptes suspendus</strong>
+
+          <small>Utilisateurs bloqués</small>
+
+        </div>
+
+        <span class="dashboard-task-count">
+
+          ${stats.nbComptesSuspendus}
+
+        </span>
+
+      </a>
+
+      <a class="dashboard-task"
+         href="${ctx}/admin/annonces?statut=INACTIVE">
+
+                <span class="dashboard-task-icon">
+
+                    <i class="fa-solid fa-box-archive"></i>
+
+                </span>
+
+        <div>
+
+          <strong>Annonces inactives</strong>
+
+          <small>Absentes du catalogue</small>
+
+        </div>
+
+        <span class="dashboard-task-count">
+
+          ${stats.nbAnnonces - stats.nbAnnoncesActives}
+
+        </span>
+
+      </a>
+
+      <a class="dashboard-task"
+         href="${ctx}/admin/avis?statut=MASQUE">
+
+                <span class="dashboard-task-icon">
+
+                    <i class="fa-solid fa-eye-slash"></i>
+
+                </span>
+
+        <div>
+
+          <strong>Avis masqués</strong>
+
+          <small>Commentaires modérés</small>
+
+        </div>
+
+        <span class="dashboard-task-count">
+
+          ${stats.nbAvisMasques}
+
+        </span>
+
+      </a>
+
+    </section>
+
+  </div>
+
+  <!-- Dernières réservations -->
+
+  <section class="espace-card dashboard-panel">
+
+    <div class="dashboard-panel-heading">
+
+      <div>
+
+        <h2>Dernières réservations</h2>
+
+        <p>Les cinq dernières locations enregistrées</p>
+
+      </div>
+
+      <a class="btn btn-outline"
+         href="${ctx}/admin/reservations">
+
+        Voir toutes
+
+      </a>
 
     </div>
-
-  </section>
-
-  <%-- ETAT DES LITIGES --%>
-
-  <section class="espace-card">
-
-    <h2>Suivi des litiges</h2>
 
     <c:choose>
 
-      <c:when test="${stats.nbLitigesOuverts eq 0}">
+      <c:when test="${empty reservationsRecentes}">
 
-        <div class="alert-success">
+        <div class="admin-empty">
 
-          Aucun litige en attente de traitement.
+          <i class="fa-solid fa-calendar-xmark"></i>
+
+          <h3>Aucune réservation enregistrée</h3>
 
         </div>
 
@@ -255,12 +487,97 @@
 
       <c:otherwise>
 
-        <div class="admin-warning">
+        <div class="admin-table-wrap">
 
-          <i class="fa-solid fa-triangle-exclamation"></i>
+          <table class="admin-table">
 
-            ${stats.nbLitigesOuverts}
-          litige(s) nécessitent votre attention.
+            <thead>
+
+            <tr>
+
+              <th>ID</th>
+              <th>Matériel</th>
+              <th>Locataire</th>
+              <th>Date début</th>
+              <th>Date fin</th>
+              <th>Statut</th>
+
+            </tr>
+
+            </thead>
+
+            <tbody>
+
+            <c:forEach var="r"
+                       items="${reservationsRecentes}">
+
+              <tr>
+
+                <td>#${r.id}</td>
+
+                <td>
+
+                  <strong>
+
+                    <c:out value="${r.annonce.titre}"/>
+
+                  </strong>
+
+                </td>
+
+                <td>
+
+                  <c:out value="${r.locataire.nom}"/>
+
+                </td>
+
+                <td>
+
+                  <c:out value="${r.dateDebut}"/>
+
+                </td>
+
+                <td>
+
+                  <c:out value="${r.dateFin}"/>
+
+                </td>
+
+                <td>
+
+                                    <span class="status status-${r.statut}">
+
+                                        <c:choose>
+
+                                          <c:when test="${r.statut eq 'EN_ATTENTE'}">
+                                            En attente
+                                          </c:when>
+
+                                          <c:when test="${r.statut eq 'CONFIRMEE'}">
+                                            Confirmée
+                                          </c:when>
+
+                                          <c:when test="${r.statut eq 'REFUSEE'}">
+                                            Refusée
+                                          </c:when>
+
+                                          <c:otherwise>
+                                            Terminée
+                                          </c:otherwise>
+
+                                        </c:choose>
+
+                                    </span>
+
+                </td>
+
+              </tr>
+
+            </c:forEach>
+
+            </tbody>
+
+          </table>
 
         </div>
 

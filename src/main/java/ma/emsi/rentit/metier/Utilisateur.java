@@ -26,6 +26,8 @@ public abstract class Utilisateur {
 
     @Transient
     private Role role;
+    @Column(name = "actif", nullable = false)
+    private boolean actif = true;
 
     // Constructeur obligatoire pour JPA
     protected Utilisateur() {
@@ -84,5 +86,12 @@ public abstract class Utilisateur {
 
     public Role getRole() {
         return role;
+    }
+    public boolean isActif() {
+        return actif;
+    }
+
+    public void setActif(boolean actif) {
+        this.actif = actif;
     }
 }

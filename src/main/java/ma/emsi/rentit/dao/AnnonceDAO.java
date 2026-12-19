@@ -9,6 +9,7 @@ import java.sql.SQLException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class AnnonceDAO extends JpaDAO {
 
@@ -46,6 +47,7 @@ public class AnnonceDAO extends JpaDAO {
         );
     }
 
+    // Lister les annonces actives
     public List<Annonce> listerActives()
             throws SQLException {
 
@@ -57,6 +59,7 @@ public class AnnonceDAO extends JpaDAO {
         ).getResultList());
     }
 
+    // Lister les annonces d'un propriétaire
     public List<Annonce> listerParProprietaire(
             Long proprietaireId)
             throws SQLException {
@@ -97,13 +100,15 @@ public class AnnonceDAO extends JpaDAO {
                     annonce.getDescription(),
                     annonce.getPrixParJour()
             );
-            existante.setPhoto(annonce.getPhoto());
+
+            // Mise à jour de l'image
+            existante.setImage(annonce.getImage());
 
             return null;
         });
     }
 
-    // Désactivation
+    // Désactivation d'une annonce
     public void retirer(Long annonceId,
                         Long proprietaireId)
             throws SQLException {
@@ -153,16 +158,17 @@ public class AnnonceDAO extends JpaDAO {
             List<Predicate> conditions =
                     new ArrayList<>();
 
+            // Uniquement les annonces actives
             conditions.add(
                     cb.isTrue(annonce.get("active"))
             );
 
+            // Recherche par titre ou description
             if (motCle != null && !motCle.isBlank()) {
 
                 String recherche =
-                        "%" + motCle.trim().toLowerCase(
-                                java.util.Locale.ROOT
-                        ) + "%";
+                        "%" + motCle.trim()
+                                .toLowerCase(Locale.ROOT) + "%";
 
                 conditions.add(cb.or(
 
@@ -178,6 +184,7 @@ public class AnnonceDAO extends JpaDAO {
                 ));
             }
 
+            // Prix minimum
             if (prixMin != null) {
 
                 conditions.add(
@@ -188,6 +195,7 @@ public class AnnonceDAO extends JpaDAO {
                 );
             }
 
+            // Prix maximum
             if (prixMax != null) {
 
                 conditions.add(
@@ -204,6 +212,7 @@ public class AnnonceDAO extends JpaDAO {
                     conditions.toArray(new Predicate[0])
             );
 
+            // Tri par prix croissant
             if ("asc".equals(tri)) {
 
                 cq.orderBy(
@@ -211,6 +220,7 @@ public class AnnonceDAO extends JpaDAO {
                         cb.desc(annonce.get("id"))
                 );
 
+                // Tri par prix décroissant
             } else if ("desc".equals(tri)) {
 
                 cq.orderBy(
@@ -218,6 +228,7 @@ public class AnnonceDAO extends JpaDAO {
                         cb.desc(annonce.get("id"))
                 );
 
+                // Tri par annonces récentes
             } else {
 
                 cq.orderBy(

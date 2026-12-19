@@ -51,7 +51,25 @@
 
                     <c:when test="${not empty annonce.image}">
 
-                        <img src="${ctx}/assets/images/<c:out value='${annonce.image}'/>"
+                        <c:choose>
+
+                            <c:when test="${annonce.image.matches('[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}[.]png')}">
+
+                                <c:url var="imageUrl"
+                                       value="/photos/${annonce.image}"/>
+
+                            </c:when>
+
+                            <c:otherwise>
+
+                                <c:url var="imageUrl"
+                                       value="/assets/images/${annonce.image}"/>
+
+                            </c:otherwise>
+
+                        </c:choose>
+
+                        <img src="<c:out value='${imageUrl}'/>"
                              alt="<c:out value='${annonce.titre}'/>">
 
                     </c:when>

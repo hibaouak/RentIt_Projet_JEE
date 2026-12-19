@@ -1,11 +1,13 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 
 <!DOCTYPE html>
 <html lang="fr">
 
 <head>
+
     <meta charset="UTF-8">
 
     <meta name="viewport"
@@ -21,6 +23,7 @@
 
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
 </head>
 
 <body>
@@ -73,13 +76,17 @@
     <div class="section-header">
 
         <div>
+
             <span class="section-label">EXPLORER</span>
+
             <h2>Annonces disponibles</h2>
+
             <p>Trouvez le matériel adapté à vos besoins.</p>
+
         </div>
 
         <span class="results-count">
-            ${annonces.size()} annonce(s)
+            ${fn:length(annonces)} annonce(s)
         </span>
 
     </div>
@@ -87,9 +94,13 @@
     <!-- Messages d'erreur -->
 
     <c:if test="${not empty erreur}">
+
         <div class="alert-error">
+
             <c:out value="${erreur}"/>
+
         </div>
+
     </c:if>
 
     <div class="catalogue-layout">
@@ -144,11 +155,14 @@
 
                 <div class="filter-group">
 
-                    <label for="tri">Trier par</label>
+                    <label for="tri">
+                        Trier par
+                    </label>
 
                     <select name="tri" id="tri">
 
-                        <option value="">
+                        <option value="normal"
+                        ${empty tri or tri eq 'normal' ? 'selected' : ''}>
                             Plus récentes
                         </option>
 
@@ -168,12 +182,16 @@
 
                 <button type="submit"
                         class="btn btn-primary full-width">
+
                     Appliquer les filtres
+
                 </button>
 
                 <a class="reset-link"
                    href="${pageContext.request.contextPath}/catalogue">
+
                     Réinitialiser
+
                 </a>
 
             </form>
@@ -201,7 +219,9 @@
 
                         <a class="btn btn-primary"
                            href="${pageContext.request.contextPath}/catalogue">
+
                             Voir toutes les annonces
+
                         </a>
 
                     </div>
@@ -217,25 +237,71 @@
 
                             <article class="annonce-card">
 
+                                <!-- Image du produit -->
+
                                 <div class="annonce-image">
 
-                                    <i class="fa-solid fa-box"></i>
+                                    <c:choose>
+
+                                        <c:when test="${not empty annonce.image}">
+
+                                            <c:choose>
+
+                                                <c:when test="${annonce.image.matches('[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}[.]png')}">
+
+                                                    <c:url var="imageUrl"
+                                                           value="/photos/${annonce.image}"/>
+
+                                                </c:when>
+
+                                                <c:otherwise>
+
+                                                    <c:url var="imageUrl"
+                                                           value="/assets/images/${annonce.image}"/>
+
+                                                </c:otherwise>
+
+                                            </c:choose>
+
+                                            <img class="catalogue-product-photo"
+                                                 src="<c:out value='${imageUrl}'/>"
+                                                 alt="<c:out value='${annonce.titre}'/>"
+                                                 loading="lazy">
+
+                                        </c:when>
+
+                                        <c:otherwise>
+
+                                            <i class="fa-solid fa-box"></i>
+
+                                        </c:otherwise>
+
+                                    </c:choose>
 
                                     <span class="available-badge">
+
                                         <i class="fa-solid fa-circle"></i>
+
                                         Active
+
                                     </span>
 
                                 </div>
 
+                                <!-- Informations du produit -->
+
                                 <div class="annonce-content">
 
                                     <h3>
+
                                         <c:out value="${annonce.titre}"/>
+
                                     </h3>
 
                                     <p class="annonce-description">
+
                                         <c:out value="${annonce.description}"/>
+
                                     </p>
 
                                     <div class="annonce-owner">
@@ -251,11 +317,14 @@
                                         <div class="price">
 
                                             <strong>
+
                                                 <fmt:formatNumber
                                                         value="${annonce.prixParJour}"
                                                         minFractionDigits="2"
                                                         maxFractionDigits="2"/>
+
                                                 DH
+
                                             </strong>
 
                                             <span>/ jour</span>
@@ -266,6 +335,7 @@
                                            href="${pageContext.request.contextPath}/catalogue?id=${annonce.id}">
 
                                             Voir
+
                                             <i class="fa-solid fa-arrow-right"></i>
 
                                         </a>
@@ -289,6 +359,8 @@
     </div>
 
 </main>
+
+<!-- Footer -->
 
 <footer class="footer">
 

@@ -24,8 +24,11 @@ public class LitigeServlet extends HttpServlet {
 
         HttpSession session = request.getSession(false);
 
-        if (session == null
-                || session.getAttribute("utilisateur") == null) {
+        Object compte = session == null
+                ? null
+                : session.getAttribute("utilisateur");
+
+        if (!(compte instanceof Utilisateur utilisateur)) {
 
             response.sendRedirect(
                     request.getContextPath() + "/connexion"
@@ -34,47 +37,46 @@ public class LitigeServlet extends HttpServlet {
             return;
         }
 
-        Utilisateur utilisateur =
-                (Utilisateur) session.getAttribute("utilisateur");
-
         try {
-
-            Long reservationId = lireId(
-                    request, "reservationId"
-            );
 
             String action = request.getParameter("action");
 
-            if ("signaler".equals(action)) {
+            // La clôture est exclusivement réservée
+            // à l'espace administrateur.
+            if ("cloturer".equals(action)) {
 
-                String description =
-                        request.getParameter("description");
-
-                service.signaler(
-                        utilisateur,
-                        reservationId,
-                        description
+                response.sendError(
+                        HttpServletResponse.SC_FORBIDDEN,
+                        "Seul l'administrateur peut clôturer un litige."
                 );
 
-            } else if ("cloturer".equals(action)) {
+                return;
+            }
 
-                Long litigeId = lireId(
-                        request, "litigeId"
-                );
-
-                service.cloturer(
-                        utilisateur,
-                        reservationId,
-                        litigeId
-                );
-
-            } else {
+            // Vérifier l'action demandée
+            if (!"signaler".equals(action)) {
 
                 throw new IllegalArgumentException(
                         "Action inconnue."
                 );
             }
 
+            // Récupérer l'identifiant de la réservation
+            Long reservationId = lireId(
+                    request, "reservationId"
+            );
+
+            // Signaler un litige
+            String description =
+                    request.getParameter("description");
+
+            service.signaler(
+                    utilisateur,
+                    reservationId,
+                    description
+            );
+
+            // Retourner vers le détail de la réservation
             response.sendRedirect(
                     request.getContextPath()
                             + "/detail-reservation?id="
@@ -84,14 +86,17 @@ public class LitigeServlet extends HttpServlet {
 
         } catch (IllegalArgumentException e) {
 
-            response.sendError(400, e.getMessage());
+            response.sendError(
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    e.getMessage()
+            );
 
         } catch (SQLException e) {
 
             log("Erreur de gestion des litiges", e);
 
             response.sendError(
-                    500,
+                    HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
                     "Impossible de traiter le litige."
             );
         }

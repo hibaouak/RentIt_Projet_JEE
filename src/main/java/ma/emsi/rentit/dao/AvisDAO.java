@@ -93,6 +93,14 @@ public class AvisDAO extends JpaDAO {
 
             Avis existant = verifierAuteur(em, avis);
 
+            if (!existant.isVisible()) {
+
+                throw new IllegalArgumentException(
+                        "Cet avis fait l'objet d'une modération. "
+                                + "Contactez l'administrateur."
+                );
+            }
+
             em.remove(existant);
 
             return null;
@@ -135,12 +143,16 @@ public class AvisDAO extends JpaDAO {
                         WHERE a.reservation.annonce.id = :id
                         AND a.reservation.annonce.active = true
                         AND a.reservation.statut = :statut
+                        AND a.visible = true
                         ORDER BY a.datePublication DESC
                         """,
                         Avis.class
                 )
                 .setParameter("id", annonceId)
-                .setParameter("statut", StatutReservation.TERMINEE)
+                .setParameter(
+                        "statut",
+                        StatutReservation.TERMINEE
+                )
                 .getResultList());
     }
 }

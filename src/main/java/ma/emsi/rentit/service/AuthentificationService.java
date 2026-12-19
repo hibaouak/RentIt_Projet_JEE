@@ -131,6 +131,13 @@ public class AuthentificationService {
 
             throw e;
         }
+        if (!utilisateur.isActif()) {
+
+            throw new IllegalArgumentException(
+                    "Votre compte est suspendu. "
+                            + "Contactez l'administrateur."
+            );
+        }
 
         return utilisateur;
     }

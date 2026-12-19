@@ -23,6 +23,9 @@ public class Annonce {
     @Column(name = "active", nullable = false)
     private boolean active = true;
 
+    @Column(name = "image")
+    private String image;
+
     @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "proprietaire_id", nullable = false)
     private Proprietaire proprietaire;
@@ -30,7 +33,9 @@ public class Annonce {
     public Annonce() {
     }
 
-    public Annonce(Long id, String titre, String description,
+    public Annonce(Long id,
+                   String titre,
+                   String description,
                    BigDecimal prixParJour,
                    Proprietaire proprietaire) {
 
@@ -41,7 +46,8 @@ public class Annonce {
         this.proprietaire = proprietaire;
     }
 
-    public void modifier(String titre, String description,
+    public void modifier(String titre,
+                         String description,
                          BigDecimal prixParJour) {
 
         setPrixParJour(prixParJour);
@@ -108,5 +114,13 @@ public class Annonce {
 
     public void setProprietaire(Proprietaire proprietaire) {
         this.proprietaire = proprietaire;
+    }
+
+    public String getImage() {
+        return image;
+    }
+
+    public void setImage(String image) {
+        this.image = image;
     }
 }
