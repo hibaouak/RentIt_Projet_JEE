@@ -14,10 +14,28 @@ public class AnnonceService {
 
     private final AnnonceDAO annonceDAO = new AnnonceDAO();
 
+    // Ajout sans photo : compatibilite avec les anciens appels.
     public Annonce ajouter(Utilisateur utilisateur,
                            String titre,
                            String description,
                            BigDecimal prixParJour)
+            throws SQLException {
+
+        return ajouter(
+                utilisateur,
+                titre,
+                description,
+                prixParJour,
+                null
+        );
+    }
+
+    // Ajout avec photo.
+    public Annonce ajouter(Utilisateur utilisateur,
+                           String titre,
+                           String description,
+                           BigDecimal prixParJour,
+                           String photo)
             throws SQLException {
 
         Proprietaire proprietaire = verifierProprietaire(utilisateur);
@@ -33,16 +51,38 @@ public class AnnonceService {
                 proprietaire
         );
 
+        annonce.setPhoto(photo);
+
         annonceDAO.ajouter(annonce);
 
         return annonce;
     }
 
+    // Modification sans changement de photo.
     public void modifier(Utilisateur utilisateur,
                          Long annonceId,
                          String titre,
                          String description,
                          BigDecimal prixParJour)
+            throws SQLException {
+
+        modifier(
+                utilisateur,
+                annonceId,
+                titre,
+                description,
+                prixParJour,
+                null
+        );
+    }
+
+    // Modification avec une nouvelle photo facultative.
+    public void modifier(Utilisateur utilisateur,
+                         Long annonceId,
+                         String titre,
+                         String description,
+                         BigDecimal prixParJour,
+                         String nouvellePhoto)
             throws SQLException {
 
         Proprietaire proprietaire = verifierProprietaire(utilisateur);
@@ -58,6 +98,11 @@ public class AnnonceService {
                 description.trim(),
                 prix
         );
+
+        // Conserver l'ancienne photo si aucun fichier n'est fourni.
+        if (nouvellePhoto != null) {
+            annonce.setPhoto(nouvellePhoto);
+        }
 
         annonceDAO.modifier(annonce);
     }
@@ -117,6 +162,7 @@ public class AnnonceService {
 
         if (!(utilisateur instanceof Proprietaire)
                 || utilisateur.getId() == null) {
+
             throw new IllegalArgumentException(
                     "Vous devez être connecté en tant que propriétaire."
             );
@@ -190,13 +236,13 @@ public class AnnonceService {
 
         try {
             prixValide = prix.setScale(2, RoundingMode.UNNECESSARY);
+
         } catch (ArithmeticException e) {
             throw new IllegalArgumentException(
                     "Le prix doit comporter au maximum deux décimales."
             );
         }
 
-        // La colonne SQL est de type DECIMAL(10, 2).
         if (prixValide.compareTo(new BigDecimal("99999999.99")) > 0) {
             throw new IllegalArgumentException(
                     "Le prix dépasse le montant maximal autorisé."
@@ -205,19 +251,18 @@ public class AnnonceService {
 
         return prixValide;
     }
+
     public List<Annonce> rechercherAnnonces(
             String motCle,
             BigDecimal prixMin,
             BigDecimal prixMax,
-            String tri
-    ) throws SQLException {
+            String tri)
+            throws SQLException {
 
         if (motCle != null) {
-
             motCle = motCle.trim();
 
             if (motCle.length() > 200) {
-
                 throw new IllegalArgumentException(
                         "Le mot-clé est trop long."
                 );
@@ -250,7 +295,6 @@ public class AnnonceService {
         }
 
         if (tri == null || tri.isBlank()) {
-
             tri = "normal";
         }
 

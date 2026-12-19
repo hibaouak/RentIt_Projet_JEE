@@ -1,7 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
-<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 
 <!DOCTYPE html>
 <html lang="fr">
@@ -21,14 +20,12 @@
           href="${pageContext.request.contextPath}/assets/css/catalogue.css">
 
     <link rel="stylesheet"
-          href="${pageContext.request.contextPath}/assets/css/catalogue.css?v=3">
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 </head>
 
 <body>
 
-<jsp:include page="components/navbar-locataire.jsp"/>
-
-<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<%@ include file="components/navbar-locataire.jsp" %>
 
 <!-- Section principale -->
 
@@ -49,7 +46,7 @@
         </p>
 
         <form class="search-form"
-              action="${ctx}/catalogue"
+              action="${pageContext.request.contextPath}/catalogue"
               method="get">
 
             <i class="fa-solid fa-magnifying-glass"></i>
@@ -82,7 +79,7 @@
         </div>
 
         <span class="results-count">
-            ${fn:length(annonces)} annonce(s)
+            ${annonces.size()} annonce(s)
         </span>
 
     </div>
@@ -90,11 +87,9 @@
     <!-- Messages d'erreur -->
 
     <c:if test="${not empty erreur}">
-
         <div class="alert-error">
             <c:out value="${erreur}"/>
         </div>
-
     </c:if>
 
     <div class="catalogue-layout">
@@ -108,7 +103,8 @@
                 Filtres
             </h3>
 
-            <form action="${ctx}/catalogue" method="get">
+            <form action="${pageContext.request.contextPath}/catalogue"
+                  method="get">
 
                 <input type="hidden"
                        name="motCle"
@@ -152,9 +148,7 @@
 
                     <select name="tri" id="tri">
 
-                        <option value="normal"
-                        ${empty tri or tri eq 'normal'
-                                ? 'selected' : ''}>
+                        <option value="">
                             Plus récentes
                         </option>
 
@@ -177,7 +171,8 @@
                     Appliquer les filtres
                 </button>
 
-                <a class="reset-link" href="${ctx}/catalogue">
+                <a class="reset-link"
+                   href="${pageContext.request.contextPath}/catalogue">
                     Réinitialiser
                 </a>
 
@@ -205,7 +200,7 @@
                         </p>
 
                         <a class="btn btn-primary"
-                           href="${ctx}/catalogue">
+                           href="${pageContext.request.contextPath}/catalogue">
                             Voir toutes les annonces
                         </a>
 
@@ -217,43 +212,21 @@
 
                     <div class="annonces-grid">
 
-                        <c:forEach var="annonce" items="${annonces}">
+                        <c:forEach var="annonce"
+                                   items="${annonces}">
 
                             <article class="annonce-card">
 
-                                <!-- IMAGE DE L'ANNONCE -->
-
                                 <div class="annonce-image">
 
-                                    <c:choose>
-
-                                        <c:when test="${not empty annonce.image}">
-
-                                            <img
-                                                    src="${ctx}/assets/images/<c:out value='${annonce.image}'/>"
-                                                    alt="<c:out value='${annonce.titre}'/>"
-                                                    loading="lazy">
-
-                                        </c:when>
-
-                                        <c:otherwise>
-
-                                            <i class="fa-solid fa-box"></i>
-
-                                        </c:otherwise>
-
-                                    </c:choose>
+                                    <i class="fa-solid fa-box"></i>
 
                                     <span class="available-badge">
-
                                         <i class="fa-solid fa-circle"></i>
                                         Active
-
                                     </span>
 
                                 </div>
-
-                                <!-- INFORMATIONS DE L'ANNONCE -->
 
                                 <div class="annonce-content">
 
@@ -278,14 +251,11 @@
                                         <div class="price">
 
                                             <strong>
-
                                                 <fmt:formatNumber
                                                         value="${annonce.prixParJour}"
                                                         minFractionDigits="2"
                                                         maxFractionDigits="2"/>
-
                                                 DH
-
                                             </strong>
 
                                             <span>/ jour</span>
@@ -293,10 +263,9 @@
                                         </div>
 
                                         <a class="btn btn-primary"
-                                           href="${ctx}/catalogue?id=${annonce.id}">
+                                           href="${pageContext.request.contextPath}/catalogue?id=${annonce.id}">
 
                                             Voir
-
                                             <i class="fa-solid fa-arrow-right"></i>
 
                                         </a>
@@ -320,8 +289,6 @@
     </div>
 
 </main>
-
-<!-- Footer -->
 
 <footer class="footer">
 

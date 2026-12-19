@@ -8,7 +8,6 @@ import ma.emsi.rentit.metier.Utilisateur;
 import ma.emsi.rentit.service.ReservationService;
 import ma.emsi.rentit.service.CautionService;
 import ma.emsi.rentit.service.LitigeService;
-import ma.emsi.rentit.service.AvisService;
 
 import java.io.IOException;
 import java.sql.SQLException;
@@ -24,9 +23,6 @@ public class DetailReservationServlet extends HttpServlet {
 
     private final LitigeService litigeService =
             new LitigeService();
-
-    private final AvisService avisService =
-            new AvisService();
 
     @Override
     protected void doGet(HttpServletRequest request,
@@ -53,7 +49,6 @@ public class DetailReservationServlet extends HttpServlet {
             String parametreId = request.getParameter("id");
 
             if (parametreId == null || parametreId.isBlank()) {
-
                 throw new IllegalArgumentException(
                         "Identifiant de réservation obligatoire."
                 );
@@ -63,7 +58,9 @@ public class DetailReservationServlet extends HttpServlet {
 
             request.setAttribute(
                     "reservation",
-                    reservationService.consulterDetail(utilisateur, id)
+                    reservationService.consulterDetail(
+                            utilisateur, id
+                    )
             );
 
             request.setAttribute(
@@ -74,11 +71,6 @@ public class DetailReservationServlet extends HttpServlet {
             request.setAttribute(
                     "litiges",
                     litigeService.consulter(utilisateur, id)
-            );
-
-            request.setAttribute(
-                    "avis",
-                    avisService.consulter(utilisateur, id)
             );
 
             request.getRequestDispatcher(
