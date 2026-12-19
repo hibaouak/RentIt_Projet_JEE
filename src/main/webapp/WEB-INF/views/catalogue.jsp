@@ -219,7 +219,18 @@
                             <article class="annonce-card">
 
                                 <div class="annonce-image">
-                                    <i class="fa-solid fa-box"></i>
+                                  <c:choose>
+                                      <c:when test="${not empty annonce.photo}">
+                                          <img class="catalogue-product-photo"
+                                               src="${pageContext.request.contextPath}/photos/${annonce.photo}"
+                                               alt="<c:out value='${annonce.titre}'/>"
+                                               loading="lazy">
+                                      </c:when>
+
+                                      <c:otherwise>
+                                          <i class="fa-solid fa-box"></i>
+                                      </c:otherwise>
+                                  </c:choose>
 
                                     <span class="available-badge">
                                         <i class="fa-solid fa-circle"></i>

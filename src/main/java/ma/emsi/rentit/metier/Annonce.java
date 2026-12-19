@@ -22,6 +22,8 @@ public class Annonce {
 
     @Column(name = "active", nullable = false)
     private boolean active = true;
+    @Column(name = "photo", length = 255)
+    private String photo;
 
     @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "proprietaire_id", nullable = false)
@@ -108,5 +110,12 @@ public class Annonce {
 
     public void setProprietaire(Proprietaire proprietaire) {
         this.proprietaire = proprietaire;
+    }
+    public String getPhoto() {
+        return photo;
+    }
+
+    public void setPhoto(String photo) {
+        this.photo = photo;
     }
 }

@@ -73,9 +73,15 @@ public class DetailReservationServlet extends HttpServlet {
                     litigeService.consulter(utilisateur, id)
             );
 
-            request.getRequestDispatcher(
-                    "/WEB-INF/views/detail-reservation.jsp"
-            ).forward(request, response);
+            String vue;
+
+            if (utilisateur instanceof ma.emsi.rentit.metier.Proprietaire) {
+                vue = "/WEB-INF/views/detail-reservation-propr.jsp";
+            } else {
+                vue = "/WEB-INF/views/detail-reservation.jsp";
+            }
+
+            request.getRequestDispatcher(vue).forward(request, response);
 
         } catch (IllegalArgumentException e) {
 

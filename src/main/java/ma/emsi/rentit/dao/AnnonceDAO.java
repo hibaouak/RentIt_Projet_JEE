@@ -97,6 +97,7 @@ public class AnnonceDAO extends JpaDAO {
                     annonce.getDescription(),
                     annonce.getPrixParJour()
             );
+            existante.setPhoto(annonce.getPhoto());
 
             return null;
         });
