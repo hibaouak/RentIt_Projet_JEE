@@ -1,0 +1,710 @@
+/* =========================
+   POLICE (optionnel)
+========================= */
+
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+
+.page-espace {
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+
+/* =========================
+   ANIMATIONS
+========================= */
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-10px); }
+}
+
+
+/* =========================
+   STRUCTURE
+========================= */
+
+.page-espace {
+    padding-top: 36px;
+    padding-bottom: 72px;
+}
+
+.page-heading {
+    position: relative;
+    margin-bottom: 30px;
+    padding: 30px 32px;
+    border-radius: 22px;
+    overflow: hidden;
+    isolation: isolate;
+    color: white;
+    background:
+            radial-gradient(circle at 90% 0%, rgba(198, 223, 205, 0.25), transparent 45%),
+            linear-gradient(125deg, #132B20 0%, #1F4433 50%, #32644C 100%);
+    box-shadow: 0 16px 40px rgba(25, 56, 42, 0.18);
+    animation: fadeUp 0.6s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+/* Grille de points */
+.page-heading::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+    background-size: 22px 22px;
+}
+
+/* Cercle décoratif */
+.page-heading::after {
+    content: "";
+    position: absolute;
+    right: -60px;
+    top: -60px;
+    z-index: -1;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    border: 1px solid rgba(198, 223, 205, 0.22);
+    box-shadow: 0 0 0 36px rgba(198, 223, 205, 0.04);
+}
+
+.page-heading h1 {
+    font-size: clamp(26px, 3vw, 34px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: white;
+    margin-bottom: 6px;
+}
+
+.page-heading p {
+    color: #CFE2D5;
+    font-size: 15px;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 16px 8px 8px;
+    margin-bottom: 22px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    text-decoration: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.back-link i {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    font-size: 12px;
+    transition: transform 0.25s ease;
+}
+
+.back-link:hover {
+    border-color: #C6DFCD;
+    box-shadow: 0 4px 14px rgba(37, 77, 59, 0.08);
+}
+
+.back-link:hover i {
+    transform: translateX(-3px);
+}
+
+
+/* =========================
+   CARTES
+========================= */
+
+.espace-card {
+    position: relative;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 26px;
+    margin-bottom: 20px;
+    box-shadow: 0 6px 22px rgba(37, 77, 59, 0.05);
+    animation: fadeUp 0.55s cubic-bezier(.2, .7, .2, 1) both;
+    transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.espace-card:hover {
+    border-color: #D5E5D9;
+    box-shadow: 0 14px 34px rgba(37, 77, 59, 0.09);
+}
+
+/* Apparition en cascade */
+.espace-card:nth-of-type(2) { animation-delay: 0.05s; }
+.espace-card:nth-of-type(3) { animation-delay: 0.10s; }
+.espace-card:nth-of-type(4) { animation-delay: 0.15s; }
+.espace-card:nth-of-type(n+5) { animation-delay: 0.20s; }
+
+.espace-card h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 16px;
+}
+
+/* Petite barre verte avant les titres de carte */
+.espace-card h2::before {
+    content: "";
+    flex-shrink: 0;
+    width: 4px;
+    height: 20px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, var(--primary), #8FD3A6);
+}
+
+.espace-card h3 {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.card-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.card-heading h2 {
+    margin-bottom: 4px;
+}
+
+.espace-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+}
+
+
+/* =========================
+   INFOS RÉSERVATION
+========================= */
+
+.reservation-info {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    background: #F6F9F6;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 6px;
+    margin: 18px 0;
+}
+
+/* Chaque info dans une case séparée par un trait */
+.reservation-info > * {
+    padding: 14px 16px;
+    min-width: 0;
+}
+
+.reservation-info > * + * {
+    border-left: 1px dashed #D5E1D8;
+}
+
+.info-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    margin-bottom: 6px;
+}
+
+.info-value {
+    font-weight: 700;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+/* Prix (texte simple ici, pas le bloc .price du catalogue) */
+.espace-card .price,
+.reservation-info .price {
+    color: var(--primary);
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* =========================
+   STATUTS
+========================= */
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border-radius: 999px;
+    padding: 6px 13px 6px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    border: 1px solid transparent;
+}
+
+/* Point de couleur devant le statut */
+.status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.status-EN_ATTENTE {
+    background: #FFF5DE;
+    border-color: #F5E1AE;
+    color: #8A5F00;
+}
+
+/* Le statut "en attente" clignote doucement */
+.status-EN_ATTENTE::before {
+    animation: blink 1.6s ease-in-out infinite;
+}
+
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.3; }
+}
+
+.status-CONFIRMEE,
+.status-DEPOSEE {
+    background: #E6F4EA;
+    border-color: #C2E3CC;
+    color: #22693D;
+}
+
+.status-REFUSEE,
+.status-OUVERT {
+    background: #FDEBEB;
+    border-color: #F3C9C9;
+    color: #A93434;
+}
+
+.status-TERMINEE,
+.status-RESTITUEE,
+.status-CLOTURE {
+    background: #EAF0F9;
+    border-color: #CBD9EE;
+    color: #36598A;
+}
+
+
+/* =========================
+   ACTIONS & FORMULAIRES
+========================= */
+
+.action-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+}
+
+.action-row .btn {
+    border-radius: 11px;
+    transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+.action-row .btn:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+.action-row .btn:active {
+    transform: scale(0.98);
+}
+
+.espace-card form {
+    margin-top: 12px;
+}
+
+.action-row form {
+    margin-top: 0;
+}
+
+.field {
+    margin-bottom: 18px;
+}
+
+.field label {
+    display: block;
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.field input,
+.field select,
+.field textarea {
+    width: 100%;
+    font-family: inherit;
+    font-size: 14px;
+    padding: 13px 14px;
+    background: #F8FAF8;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.field input:hover,
+.field select:hover,
+.field textarea:hover {
+    border-color: #C6DFCD;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+    background: white;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px var(--primary-light);
+    outline: none;
+}
+
+.field textarea {
+    resize: vertical;
+    min-height: 120px;
+    line-height: 1.6;
+}
+
+
+/* =========================
+   ALERTE
+========================= */
+
+.alert-success {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #E6F4EA;
+    color: #22693D;
+    border: 1px solid #C2E3CC;
+    border-left: 4px solid #3E9C63;
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 22px;
+    animation: slideIn 0.4s ease both;
+}
+
+
+/* =========================
+   ÉTAT VIDE
+========================= */
+
+.empty-state {
+    background:
+            radial-gradient(circle at 50% 0%, var(--primary-light), transparent 60%),
+            white;
+    text-align: center;
+    border: 2px dashed var(--border);
+    padding: 64px 24px;
+    border-radius: 20px;
+    animation: fadeUp 0.6s ease both;
+}
+
+.empty-state h2 {
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 8px;
+}
+
+.empty-state p {
+    color: var(--muted);
+    max-width: 420px;
+    margin: 0 auto 24px;
+    line-height: 1.6;
+}
+
+.empty-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 92px;
+    height: 92px;
+    border-radius: 28px;
+    background: white;
+    font-size: 38px;
+    margin-bottom: 20px;
+    color: var(--primary);
+    box-shadow: 0 12px 30px rgba(37, 77, 59, 0.12);
+    animation: float 5s ease-in-out infinite;
+}
+
+
+/* =========================
+   BLOC "MODIFIER" (details)
+========================= */
+
+.edit-box {
+    border-top: 1px solid var(--border);
+    margin-top: 20px;
+    padding-top: 16px;
+}
+
+.edit-box summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--primary);
+    padding: 8px 14px;
+    border-radius: 10px;
+    list-style: none;
+    user-select: none;
+    transition: background 0.2s ease;
+}
+
+.edit-box summary::-webkit-details-marker {
+    display: none;
+}
+
+/* Flèche qui tourne à l'ouverture */
+.edit-box summary::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform 0.25s ease;
+}
+
+.edit-box[open] summary::before {
+    transform: rotate(45deg);
+}
+
+.edit-box summary:hover {
+    background: var(--primary-light);
+}
+
+.edit-box summary:focus-visible {
+    outline: 3px solid #91AB99;
+    outline-offset: 2px;
+}
+
+.edit-box form {
+    padding-top: 16px;
+}
+
+.edit-box[open] form {
+    animation: slideIn 0.3s ease both;
+}
+
+
+/* =========================
+   LITIGES
+========================= */
+
+.litige-item {
+    position: relative;
+    background: #F8FAF8;
+    border: 1px solid var(--border);
+    border-left: 4px solid #C6DFCD;
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.litige-item:hover {
+    background: white;
+    border-left-color: var(--primary);
+}
+
+/* Couleur de la bordure selon le statut contenu dans l'élément */
+.litige-item:has(.status-OUVERT)  { border-left-color: #E08A8A; }
+.litige-item:has(.status-CLOTURE) { border-left-color: #8FAAD3; }
+
+.litige-item p {
+    color: #4F5E55;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    margin-top: 8px;
+}
+
+
+/* =========================
+   FORMULAIRE ÉTROIT
+========================= */
+
+.form-narrow {
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+
+/* =========================
+   ZONE DANGER
+========================= */
+
+.danger-zone {
+    border: 1px solid #F0C7C7;
+    background:
+            linear-gradient(180deg, #FFF8F8, white 60%);
+}
+
+.danger-zone:hover {
+    border-color: #E6A9A9;
+    box-shadow: 0 14px 34px rgba(179, 60, 60, 0.08);
+}
+
+.danger-zone h2 {
+    color: var(--danger);
+}
+
+.danger-zone h2::before {
+    background: var(--danger);
+}
+
+.danger-zone p {
+    color: var(--muted);
+    margin-bottom: 16px;
+}
+
+
+/* =========================
+   PROFIL
+========================= */
+
+.profile-avatar {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), #3E9C63);
+    color: white;
+    display: grid;
+    place-items: center;
+    font-size: 34px;
+    font-weight: 800;
+    margin-bottom: 18px;
+    box-shadow:
+            0 0 0 5px white,
+            0 0 0 7px var(--primary-light),
+            0 12px 28px rgba(37, 77, 59, 0.22);
+}
+
+
+/* =========================
+   ACCESSIBILITÉ
+========================= */
+
+.back-link:focus-visible,
+.action-row .btn:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 850px) {
+    .espace-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .reservation-info {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Traits en grille 2 x 2 */
+    .reservation-info > * + * {
+        border-left: none;
+    }
+
+    .reservation-info > *:nth-child(even) {
+        border-left: 1px dashed #D5E1D8;
+    }
+
+    .reservation-info > *:nth-child(n+3) {
+        border-top: 1px dashed #D5E1D8;
+    }
+}
+
+@media (max-width: 480px) {
+    .page-heading {
+        padding: 24px 22px;
+        border-radius: 18px;
+    }
+
+    .page-heading h1 {
+        font-size: 25px;
+    }
+
+    .reservation-info {
+        grid-template-columns: 1fr;
+    }
+
+    .reservation-info > *:nth-child(even) {
+        border-left: none;
+    }
+
+    .reservation-info > * + * {
+        border-top: 1px dashed #D5E1D8;
+    }
+
+    .espace-card {
+        padding: 20px 18px;
+    }
+
+    .action-row {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .action-row .btn {
+        width: 100%;
+    }
+}

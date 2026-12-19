@@ -1,100 +1,369 @@
+/* =========================
+   POLICE (optionnel)
+========================= */
+
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+
+.auth-layout {
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+
+/* =========================
+   ANIMATIONS
+========================= */
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-16px); }
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+
+/* =========================
+   STRUCTURE
+========================= */
+
 .auth-layout {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     min-height: 100vh;
 }
 
+
+/* =========================
+   BANNIÈRE (gauche)
+========================= */
+
 .auth-banner {
-    background: linear-gradient(145deg, #19382A, #32644C);
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background:
+            radial-gradient(circle at 90% 10%, rgba(198, 223, 205, 0.22), transparent 40%),
+            radial-gradient(circle at 0% 100%, rgba(62, 156, 99, 0.35), transparent 45%),
+            linear-gradient(145deg, #132B20 0%, #1F4433 50%, #32644C 100%);
     color: white;
-    padding: 50px;
+    padding: 50px 56px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    gap: 40px;
+}
+
+/* Grille de points */
+.auth-banner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+    background-size: 24px 24px;
+    mask-image: linear-gradient(160deg, black 20%, transparent 80%);
+    -webkit-mask-image: linear-gradient(160deg, black 20%, transparent 80%);
+}
+
+/* Cercles décoratifs */
+.auth-banner::after {
+    content: "";
+    position: absolute;
+    right: -90px;
+    bottom: -90px;
+    z-index: -1;
+    width: 360px;
+    height: 360px;
+    border-radius: 50%;
+    border: 1px solid rgba(198, 223, 205, 0.2);
+    box-shadow:
+            0 0 0 50px rgba(198, 223, 205, 0.04),
+            0 0 0 100px rgba(198, 223, 205, 0.03);
+    animation: float 9s ease-in-out infinite;
 }
 
 .brand {
-    font-size: 38px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 30px;
     font-weight: 800;
-    letter-spacing: -2px;
+    letter-spacing: -1.5px;
+    color: white;
+}
+
+.banner-content {
+    animation: fadeUp 0.7s cubic-bezier(.2, .7, .2, 1) both;
 }
 
 .banner-content span {
-    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(8px);
+    padding: 7px 15px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
     letter-spacing: 2px;
-    color: #C6DFCD;
+    text-transform: uppercase;
+    color: #DCEDE1;
 }
 
 .banner-content h1 {
-    font-size: clamp(35px, 5vw, 65px);
-    line-height: 1.2;
-    margin: 25px 0;
+    font-size: clamp(34px, 4.4vw, 58px);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    margin: 24px 0 20px;
+    max-width: 560px;
+}
+
+/* Mettre un mot en valeur : <h1>Bienvenue <em>chez nous</em></h1> */
+.banner-content h1 em {
+    font-style: normal;
+    background: linear-gradient(90deg, #C6DFCD, #8FD3A6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
 }
 
 .banner-content p {
-    max-width: 420px;
-    color: #D6E6DB;
+    max-width: 440px;
+    color: #CFE2D5;
     font-size: 17px;
+    line-height: 1.65;
 }
 
 .copyright {
     font-size: 13px;
-    color: #C6DFCD;
+    color: rgba(198, 223, 205, 0.8);
 }
 
+
+/* =========================
+   SECTION FORMULAIRE (droite)
+========================= */
+
 .auth-section {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 40px;
-    background: var(--background);
+    padding: 48px 40px;
+    background:
+            radial-gradient(circle at 100% 0%, var(--primary-light), transparent 40%),
+            var(--background);
 }
 
 .auth-card {
     width: 100%;
     max-width: 420px;
+    animation: fadeUp 0.6s 0.1s cubic-bezier(.2, .7, .2, 1) both;
 }
 
 .auth-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     color: var(--primary);
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.auth-label::before {
+    content: "";
+    width: 22px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--primary);
 }
 
 .auth-card h2 {
-    font-size: 34px;
-    margin: 10px 0;
+    font-size: clamp(28px, 3vw, 34px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin: 10px 0 8px;
 }
 
 .auth-subtitle {
     color: var(--muted);
-    margin-bottom: 35px;
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 32px;
 }
 
+
+/* =========================
+   CHAMPS
+========================= */
+
 .form-group {
-    margin-bottom: 22px;
+    margin-bottom: 20px;
 }
 
 .form-group label {
     display: block;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
     margin-bottom: 8px;
+    color: var(--text);
 }
 
 .form-group input {
-    padding: 14px;
+    width: 100%;
+    font-family: inherit;
+    font-size: 15px;
+    padding: 14px 16px;
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
+
+.form-group input::placeholder {
+    color: #A3B1A8;
+}
+
+.form-group input:hover {
+    border-color: #C6DFCD;
+}
+
+.form-group input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px var(--primary-light);
+    outline: none;
+}
+
+/* Champ invalide après saisie */
+.form-group input:user-invalid {
+    border-color: #D9534F;
+    box-shadow: 0 0 0 4px rgba(217, 83, 79, 0.12);
+}
+
+.form-hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+
+/* =========================
+   MOT DE PASSE
+========================= */
+
+.password-field {
+    position: relative;
+}
+
+.password-field input {
+    padding-right: 52px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 15px;
+    cursor: pointer;
+    transition: color 0.2s ease, background 0.2s ease;
+}
+
+.password-toggle:hover {
+    color: var(--primary);
+    background: var(--primary-light);
+}
+
+.password-toggle:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+}
+
+
+/* =========================
+   BOUTON
+========================= */
 
 .auth-button {
+    position: relative;
+    overflow: hidden;
     width: 100%;
-    padding: 14px;
-    margin-top: 10px;
+    padding: 15px;
+    margin-top: 8px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary), #32644C);
+    box-shadow: 0 10px 24px rgba(37, 77, 59, 0.25);
+    transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 
+/* Reflet qui traverse le bouton au survol */
+.auth-button::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -60%;
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.6s ease;
+}
+
+.auth-button:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 14px 30px rgba(37, 77, 59, 0.32);
+    transform: translateY(-1px);
+}
+
+.auth-button:hover::after {
+    left: 120%;
+}
+
+.auth-button:active {
+    transform: translateY(0) scale(0.99);
+}
+
+.auth-button:focus-visible {
+    outline: 3px solid #91AB99;
+    outline-offset: 3px;
+}
+
+
+/* =========================
+   BAS DU FORMULAIRE
+========================= */
+
 .auth-bottom {
-    margin-top: 25px;
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
     text-align: center;
     font-size: 14px;
     color: var(--muted);
@@ -103,48 +372,50 @@
 .auth-bottom a {
     color: var(--primary);
     font-weight: 700;
+    text-decoration: none;
+    background-image: linear-gradient(var(--primary), var(--primary));
+    background-size: 0% 2px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.25s ease;
 }
+
+.auth-bottom a:hover {
+    background-size: 100% 2px;
+}
+
+
+/* =========================
+   ALERTE
+========================= */
 
 .alert-success {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     background: #E8EFE9;
     color: #254D3B;
-    padding: 14px;
-    border-radius: 8px;
-    margin-bottom: 20px;
+    border: 1px solid #C6DFCD;
+    border-left: 4px solid #3E9C63;
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 22px;
+    animation: slideIn 0.4s ease both;
 }
 
-@media (max-width: 768px) {
-    .auth-layout {
-        grid-template-columns: 1fr;
-    }
 
-    .auth-banner {
-        padding: 30px;
-        min-height: 280px;
-    }
-
-    .banner-content h1 {
-        font-size: 36px;
-    }
-
-    .auth-section {
-        padding: 40px 25px;
-    }
-
-    .copyright {
-        display: none;
-    }
-}
 /* =========================
    INSCRIPTION
 ========================= */
 
 .register-card {
-    max-width: 450px;
+    max-width: 460px;
 }
 
 .register-card .auth-subtitle {
-    margin-bottom: 25px;
+    margin-bottom: 26px;
 }
 
 .register-card .form-group {
@@ -156,65 +427,62 @@
 .auth-benefits {
     display: flex;
     flex-direction: column;
-    gap: 18px;
-    margin-top: 35px;
+    gap: 12px;
+    margin-top: 34px;
+    max-width: 420px;
 }
 
 .auth-benefits div {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
     color: #E8EFE9;
     font-size: 14px;
+    font-weight: 500;
+    padding: 12px 14px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    backdrop-filter: blur(6px);
+    animation: fadeUp 0.6s cubic-bezier(.2, .7, .2, 1) both;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.auth-benefits div:nth-child(1) { animation-delay: 0.2s; }
+.auth-benefits div:nth-child(2) { animation-delay: 0.3s; }
+.auth-benefits div:nth-child(3) { animation-delay: 0.4s; }
+.auth-benefits div:nth-child(n+4) { animation-delay: 0.5s; }
+
+.auth-benefits div:hover {
+    background: rgba(255, 255, 255, 0.09);
+    transform: translateX(4px);
 }
 
 .auth-benefits i {
-    color: #B4D5BD;
-    font-size: 18px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(143, 211, 166, 0.16);
+    color: #A9DDB9;
+    font-size: 15px;
 }
 
-/* Mot de passe */
 
-.password-field {
-    position: relative;
-}
-
-.password-field input {
-    padding-right: 48px;
-}
-
-.password-toggle {
-    position: absolute;
-    right: 15px;
-    top: 50%;
-    transform: translateY(-50%);
-    border: none;
-    background: transparent;
-    color: var(--muted);
-    font-size: 16px;
-}
-
-.password-toggle:hover {
-    color: var(--primary);
-}
-
-.form-hint {
-    display: block;
-    color: var(--muted);
-    font-size: 12px;
-    margin-top: 6px;
-}
-
-/* Choix du rôle */
+/* =========================
+   CHOIX DU RÔLE
+========================= */
 
 .role-fieldset {
     border: none;
     padding: 0;
-    margin-bottom: 15px;
+    margin: 0 0 18px;
 }
 
 .role-fieldset legend {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
     margin-bottom: 10px;
 }
@@ -222,7 +490,7 @@
 .role-options {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 15px;
+    gap: 12px;
 }
 
 .role-option {
@@ -238,42 +506,87 @@
 }
 
 .role-card {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 7px;
+    gap: 6px;
+    height: 100%;
     text-align: center;
     background: white;
-    border: 2px solid var(--border);
-    border-radius: 12px;
-    padding: 20px 10px;
-    transition: 0.2s ease;
-    height: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 12px 18px;
+    transition: border-color 0.2s ease, background 0.2s ease,
+    box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+/* Coche en haut à droite (visible quand sélectionné) */
+.role-card::after {
+    content: "";
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    background: white;
+    transition: all 0.2s ease;
 }
 
 .role-card i {
-    font-size: 25px;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    background: var(--primary-light);
     color: var(--primary);
-    margin-bottom: 5px;
+    font-size: 19px;
+    margin-bottom: 4px;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.25s ease;
 }
 
 .role-card strong {
     font-size: 14px;
+    font-weight: 700;
 }
 
 .role-card small {
-    font-size: 11px;
+    font-size: 11.5px;
+    line-height: 1.4;
     color: var(--muted);
 }
 
 .role-option:hover .role-card {
-    border-color: var(--primary);
+    border-color: #A9CDB4;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(37, 77, 59, 0.08);
+}
+
+.role-option:hover .role-card i {
+    transform: scale(1.06);
 }
 
 .role-option input:checked + .role-card {
     border-color: var(--primary);
-    background: var(--primary-light);
+    background: linear-gradient(180deg, white, var(--primary-light));
+    box-shadow: 0 8px 20px rgba(37, 77, 59, 0.12);
+}
+
+.role-option input:checked + .role-card i {
+    background: var(--primary);
+    color: white;
+}
+
+.role-option input:checked + .role-card::after {
+    border-color: var(--primary);
+    background:
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E")
+            center / 11px no-repeat,
+            var(--primary);
 }
 
 .role-option input:focus-visible + .role-card {
@@ -281,14 +594,78 @@
     outline-offset: 3px;
 }
 
-/* Responsive */
+
+/* =========================
+   ACCESSIBILITÉ
+========================= */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 1024px) {
+    .auth-banner {
+        padding: 40px;
+    }
+}
 
 @media (max-width: 768px) {
+    .auth-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-banner {
+        padding: 30px 25px 40px;
+        min-height: auto;
+        gap: 28px;
+    }
+
+    .auth-banner::after {
+        width: 220px;
+        height: 220px;
+        right: -70px;
+        bottom: -70px;
+    }
+
+    .banner-content h1 {
+        font-size: 32px;
+        margin: 18px 0 12px;
+    }
+
+    .banner-content p {
+        font-size: 15px;
+    }
+
+    /* Le formulaire remonte sur la bannière, effet "carte" */
+    .auth-section {
+        margin-top: -20px;
+        border-radius: 24px 24px 0 0;
+        padding: 36px 22px 40px;
+        align-items: flex-start;
+    }
+
+    .copyright,
     .auth-benefits {
         display: none;
     }
 
     .register-card {
         max-width: 100%;
+    }
+}
+
+@media (max-width: 380px) {
+    .role-options {
+        grid-template-columns: 1fr;
     }
 }

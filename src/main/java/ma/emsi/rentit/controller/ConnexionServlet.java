@@ -2,10 +2,7 @@ package ma.emsi.rentit.controller;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.*;
 
 import ma.emsi.rentit.metier.Role;
 import ma.emsi.rentit.metier.Utilisateur;
@@ -38,7 +35,9 @@ public class ConnexionServlet extends HttpServlet {
         request.setCharacterEncoding("UTF-8");
 
         String email = request.getParameter("email");
-        String motDePasse = request.getParameter("motDePasse");
+
+        String motDePasse =
+                request.getParameter("motDePasse");
 
         try {
 
@@ -49,22 +48,36 @@ public class ConnexionServlet extends HttpServlet {
                     request.getSession(false);
 
             if (ancienneSession != null) {
+
                 ancienneSession.invalidate();
+
             }
 
             HttpSession session = request.getSession(true);
 
-            // Ne pas conserver le hash du mot de passe en session.
+            // Ne pas conserver le hash en session
             utilisateur.setMotDePasseHash(null);
 
-            session.setAttribute("utilisateur", utilisateur);
             session.setAttribute(
-                    "role", utilisateur.getRole().name()
+                    "utilisateur",
+                    utilisateur
+            );
+
+            session.setAttribute(
+                    "role",
+                    utilisateur.getRole().name()
             );
 
             session.setMaxInactiveInterval(30 * 60);
 
-            if (utilisateur.getRole() == Role.PROPRIETAIRE) {
+            // Redirection selon le rôle
+            if (utilisateur.getRole() == Role.ADMIN) {
+
+                response.sendRedirect(
+                        request.getContextPath() + "/admin"
+                );
+
+            } else if (utilisateur.getRole() == Role.PROPRIETAIRE) {
 
                 response.sendRedirect(
                         request.getContextPath() + "/statistiques"
@@ -80,6 +93,7 @@ public class ConnexionServlet extends HttpServlet {
         } catch (IllegalArgumentException e) {
 
             request.setAttribute("erreur", e.getMessage());
+
             doGet(request, response);
 
         } catch (SQLException e) {

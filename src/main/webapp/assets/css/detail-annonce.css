@@ -1,0 +1,571 @@
+/* =========================
+   PAGE DÉTAIL D'UNE ANNONCE
+   (police, animations, boutons et champs
+   viennent de style.css)
+========================= */
+
+.detail-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+}
+
+.detail-layout > * {
+    min-width: 0;
+    animation: fadeUp 0.6s var(--ease) both;
+}
+
+.detail-layout > *:nth-child(2) {
+    animation-delay: 0.1s;
+}
+
+
+/* =========================
+   IMAGE
+========================= */
+
+.product-image {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    height: 400px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 28px;
+    background:
+            radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.95), transparent 60%),
+            linear-gradient(135deg, #EEF3EE, #D9E6DC);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+}
+
+/* Grille de points discrète */
+.product-image::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(rgba(37, 77, 59, 0.08) 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+.product-image img {
+    width: 100%;
+    height: 100%;
+    padding: 28px;
+    object-fit: contain;
+    filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.12));
+    transition: transform 0.5s var(--ease);
+}
+
+.product-image:hover img {
+    transform: scale(1.03);
+}
+
+/* Icône si pas de photo */
+.product-image > i {
+    display: grid;
+    place-items: center;
+    width: 140px;
+    height: 140px;
+    border-radius: 38px;
+    background: white;
+    color: #5F8A6E;
+    font-size: 58px;
+    box-shadow: var(--shadow-lg);
+    animation: float 6s ease-in-out infinite;
+}
+
+
+/* =========================
+   TITRE, PROPRIÉTAIRE, DESCRIPTION
+========================= */
+
+.product-title {
+    font-size: clamp(26px, 3.2vw, 36px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--text);
+    margin-bottom: 18px;
+    overflow-wrap: anywhere;
+}
+
+.owner-info {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 20px 12px 64px;
+    position: relative;
+    min-height: 66px;
+    justify-content: center;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    box-shadow: var(--shadow-sm);
+}
+
+/* Avatar rond généré à gauche (icône utilisateur) */
+.owner-info::before {
+    content: "";
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background:
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z'/%3E%3C/svg%3E")
+            center / 20px no-repeat,
+            linear-gradient(135deg, var(--primary), var(--accent));
+    box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+.owner-info small,
+.owner-info span {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+}
+
+.owner-info strong {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.product-description {
+    margin: 28px 0;
+    padding: 26px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+}
+
+.product-description h2,
+.product-description h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 14px;
+}
+
+.product-description h2::before,
+.product-description h3::before {
+    content: "";
+    width: 4px;
+    height: 20px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, var(--primary), var(--accent-light));
+}
+
+.product-description p {
+    color: #4F5E55;
+    font-size: 15px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================
+   CARTE DE RÉSERVATION
+========================= */
+
+.booking-card {
+    position: sticky;
+    top: 100px;
+    overflow: hidden;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 28px;
+    box-shadow: var(--shadow-lg), 0 2px 6px rgba(37, 77, 59, 0.04);
+}
+
+/* Barre dégradée en haut */
+.booking-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary), var(--accent), var(--accent-light));
+}
+
+.booking-price {
+    color: var(--primary);
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    padding-bottom: 20px;
+    margin-bottom: 22px;
+    border-bottom: 1px dashed var(--border);
+}
+
+.booking-price span {
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--muted);
+}
+
+.booking-card label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.booking-card input[type="date"] {
+    background: #F8FAF8;
+    cursor: pointer;
+    margin-bottom: 14px;
+}
+
+.booking-card input[type="date"]:focus {
+    background: white;
+}
+
+/* Icône calendrier en vert (Chrome / Edge) */
+.booking-card input::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.6;
+    filter: invert(25%) sepia(20%) saturate(900%) hue-rotate(100deg);
+}
+
+.booking-card input::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+}
+
+.booking-summary {
+    background: #F6F9F6;
+    border: 1px solid var(--border);
+    padding: 16px 18px;
+    border-radius: 14px;
+    margin: 20px 0;
+}
+
+.booking-summary > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 8px 0;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.booking-summary > div > :last-child {
+    color: var(--text);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Dernière ligne = total, mise en valeur */
+.booking-summary > div:last-child {
+    margin-top: 6px;
+    padding-top: 14px;
+    border-top: 1px dashed #C6DFCD;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.booking-summary > div:last-child > :last-child {
+    color: var(--primary);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    animation: popIn 0.3s ease both;
+}
+
+.booking-button {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    padding: 15px;
+    font-size: 15px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-mid));
+}
+
+/* Reflet au survol */
+.booking-button::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -60%;
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.6s ease;
+}
+
+.booking-button:hover:not(:disabled)::after {
+    left: 120%;
+}
+
+.booking-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 14px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.booking-note i {
+    color: var(--accent);
+}
+
+
+/* =========================
+   AVIS
+========================= */
+
+.reviews-section {
+    margin-top: 28px;
+    padding: 26px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+}
+
+/* En-tête de la section (titre + compteur) */
+.reviews-section > :first-child {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.reviews-section h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.reviews-section h2::before {
+    content: "";
+    width: 4px;
+    height: 20px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #E5AB32, #F3D27E);
+}
+
+.reviews-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--primary-light);
+    color: var(--primary);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Bloc note moyenne */
+.reviews-summary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    background:
+            radial-gradient(circle at 0% 0%, rgba(229, 171, 50, 0.14), transparent 55%),
+            linear-gradient(135deg, #FFFBF2, #FFF4DC);
+    border: 1px solid #F3E2B8;
+    padding: 20px 22px;
+    border-radius: 16px;
+    margin-bottom: 22px;
+}
+
+.reviews-summary strong {
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: #7A5400;
+}
+
+.reviews-summary > span,
+.reviews-summary > p {
+    color: #8A6A2A;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.reviews-empty {
+    padding: 36px 20px;
+    background: #F8FAF8;
+    border: 2px dashed var(--border);
+    text-align: center;
+    border-radius: 14px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.reviews-empty i {
+    display: block;
+    font-size: 30px;
+    color: #C9D6CC;
+    margin-bottom: 10px;
+}
+
+/* Carte d'un avis */
+.avis-card {
+    position: relative;
+    background: #FAFBF9;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 22px;
+    margin-top: 14px;
+    animation: fadeUp 0.5s var(--ease) both;
+    transition: background 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.avis-card:hover {
+    background: white;
+    border-color: #D5E5D9;
+    box-shadow: var(--shadow-md);
+}
+
+/* Guillemet décoratif */
+.avis-card::after {
+    content: "\201C";
+    position: absolute;
+    top: 6px;
+    right: 18px;
+    font-family: Georgia, serif;
+    font-size: 64px;
+    line-height: 1;
+    color: var(--primary-light);
+    pointer-events: none;
+}
+
+.avis-stars {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-bottom: 10px;
+}
+
+.star-active,
+.star-empty {
+    font-size: 19px;
+    line-height: 1;
+}
+
+.star-active {
+    color: #E5AB32;
+    text-shadow: 0 2px 6px rgba(229, 171, 50, 0.35);
+}
+
+.star-empty {
+    color: #DCE0DD;
+}
+
+/* Les étoiles s'allument une par une au survol de l'avis */
+.avis-card:hover .star-active {
+    animation: popIn 0.35s ease both;
+}
+
+.avis-card:hover .star-active:nth-child(2) { animation-delay: 0.04s; }
+.avis-card:hover .star-active:nth-child(3) { animation-delay: 0.08s; }
+.avis-card:hover .star-active:nth-child(4) { animation-delay: 0.12s; }
+.avis-card:hover .star-active:nth-child(5) { animation-delay: 0.16s; }
+
+.avis-note {
+    color: #7A5400;
+    background: #FFF4DC;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-left: 8px;
+}
+
+.avis-commentaire {
+    position: relative;
+    z-index: 1;
+    color: #3E4C44;
+    font-size: 15px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 850px) {
+
+    .detail-layout {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+    .booking-card {
+        position: static;
+    }
+
+    .product-image {
+        height: 300px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .product-image {
+        height: 240px;
+        border-radius: 18px;
+    }
+
+    .product-image > i {
+        width: 100px;
+        height: 100px;
+        border-radius: 28px;
+        font-size: 42px;
+    }
+
+    .product-description,
+    .reviews-section {
+        padding: 20px;
+    }
+
+    .booking-card {
+        padding: 22px 20px;
+    }
+
+    .booking-price {
+        font-size: 28px;
+    }
+
+    .reviews-summary strong {
+        font-size: 32px;
+    }
+
+}

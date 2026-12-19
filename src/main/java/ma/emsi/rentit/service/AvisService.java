@@ -5,6 +5,7 @@ import ma.emsi.rentit.metier.*;
 
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
+import java.util.List;
 
 public class AvisService {
 
@@ -190,5 +191,17 @@ public class AvisService {
         }
 
         return texte;
+    }
+    public List<Avis> consulterAvisAnnonce(Long annonceId)
+            throws SQLException {
+
+        if (annonceId == null || annonceId <= 0) {
+
+            throw new IllegalArgumentException(
+                    "Identifiant de l'annonce invalide."
+            );
+        }
+
+        return avisDAO.listerParAnnonce(annonceId);
     }
 }

@@ -6,6 +6,8 @@ import ma.emsi.rentit.metier.*;
 
 import java.sql.SQLException;
 
+import java.util.List;
+
 public class AvisDAO extends JpaDAO {
 
     // CREATE
@@ -123,5 +125,22 @@ public class AvisDAO extends JpaDAO {
         }
 
         return existant;
+    }
+    public List<Avis> listerParAnnonce(Long annonceId)
+            throws SQLException {
+
+        return lire(em -> em.createQuery(
+                        """
+                        SELECT a FROM Avis a
+                        WHERE a.reservation.annonce.id = :id
+                        AND a.reservation.annonce.active = true
+                        AND a.reservation.statut = :statut
+                        ORDER BY a.datePublication DESC
+                        """,
+                        Avis.class
+                )
+                .setParameter("id", annonceId)
+                .setParameter("statut", StatutReservation.TERMINEE)
+                .getResultList());
     }
 }

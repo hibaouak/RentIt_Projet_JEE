@@ -18,8 +18,7 @@ public class AnnonceServlet extends HttpServlet {
     private final AnnonceService service = new AnnonceService();
 
     @Override
-    protected void doGet(HttpServletRequest request,
-                         HttpServletResponse response)
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
         Utilisateur utilisateur = verifierAcces(request, response);
