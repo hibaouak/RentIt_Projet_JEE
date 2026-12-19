@@ -1,16 +1,43 @@
-<%--
-  Created by IntelliJ IDEA.
-  User: HP-User
-  Date: 19/12/2026
-  Time: 11:44
-  To change this template use File | Settings | File Templates.
---%>
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<html>
-<head>
-    <title>Title</title>
-</head>
-<body>
+<%@ page contentType="text/html;charset=UTF-8" %>
 
-</body>
-</html>
+<nav class="navbar">
+
+    <div class="container navbar-content">
+
+        <a class="logo"
+           href="${pageContext.request.contextPath}/catalogue">
+            RentIt.
+        </a>
+
+        <div class="nav-links">
+
+            <a href="${pageContext.request.contextPath}/catalogue">
+                Catalogue
+            </a>
+
+            <a href="${pageContext.request.contextPath}/reservations">
+                Mes réservations
+            </a>
+
+            <a href="${pageContext.request.contextPath}/profil">
+                Mon profil
+            </a>
+
+        </div>
+
+        <div class="nav-user">
+
+            <form action="${pageContext.request.contextPath}/deconnexion"
+                  method="post">
+
+                <button type="submit" class="btn btn-outline">
+                    Déconnexion
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</nav>
