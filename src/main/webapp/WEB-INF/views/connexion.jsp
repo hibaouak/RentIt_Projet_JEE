@@ -5,6 +5,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
@@ -53,8 +54,8 @@
             </p>
 
             <c:if test="${not empty erreur}">
-                <div class="alert-error">
-                    <c:out value="${erreur}"/>
+                <div class="alert-error" role="alert">
+                    <c:out value="${erreur}" />
                 </div>
             </c:if>
 
@@ -65,24 +66,28 @@
                 </div>
             </c:if>
 
+            <c:if test="${param.supprime eq '1'}">
+                <div class="alert-success">
+                    Votre compte a été supprimé.
+                </div>
+            </c:if>
+
             <form method="post"
                   action="${pageContext.request.contextPath}/connexion">
 
                 <div class="form-group">
-
                     <label for="email">Adresse e-mail</label>
 
                     <input type="email"
                            id="email"
                            name="email"
                            placeholder="exemple@email.com"
-                           autocomplete="email"
+                           autocomplete="username"
+                           maxlength="255"
                            required>
-
                 </div>
 
                 <div class="form-group">
-
                     <label for="motDePasse">Mot de passe</label>
 
                     <input type="password"
@@ -91,7 +96,6 @@
                            placeholder="Votre mot de passe"
                            autocomplete="current-password"
                            required>
-
                 </div>
 
                 <button type="submit"
@@ -102,13 +106,11 @@
             </form>
 
             <p class="auth-bottom">
-
                 Vous n'avez pas encore de compte ?
 
                 <a href="${pageContext.request.contextPath}/inscription">
                     S'inscrire
                 </a>
-
             </p>
 
         </div>
