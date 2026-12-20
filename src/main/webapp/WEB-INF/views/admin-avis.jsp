@@ -4,66 +4,46 @@
 
 <!DOCTYPE html>
 <html lang="fr">
-
 <head>
-
   <meta charset="UTF-8">
-
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1.0">
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Gestion des avis | RentIt</title>
 
   <link rel="stylesheet"
         href="${pageContext.request.contextPath}/assets/css/style.css">
-
   <link rel="stylesheet"
         href="${pageContext.request.contextPath}/assets/css/espace.css">
-
   <link rel="stylesheet"
-        href="${pageContext.request.contextPath}/assets/css/admin.css">
-
+        href="${pageContext.request.contextPath}/assets/css/admin.css?v=2">
   <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-
 </head>
 
-<body>
+<body class="admin-page">
 
 <jsp:include page="components/navbar-admin.jsp"/>
 
-<c:set var="ctx"
-       value="${pageContext.request.contextPath}"/>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
 
-<main class="container page-espace">
+<main class="container page-espace admin-main">
 
   <a class="back-link" href="${ctx}/admin">
     ← Retour au tableau de bord
   </a>
 
   <div class="admin-welcome">
-
     <div>
-
       <h1>Gestion des avis</h1>
-
-      <p>
-        Consultez et modérez les avis publiés
-        par les locataires.
-      </p>
-
+      <p>Consultez et modérez les avis des locataires.</p>
     </div>
 
     <i class="fa-solid fa-star"></i>
-
   </div>
 
   <c:if test="${param.success eq '1'}">
 
     <div class="alert-success">
-
       La visibilité de l'avis a été modifiée avec succès.
-
     </div>
 
   </c:if>
@@ -72,39 +52,41 @@
 
     <form action="${ctx}/admin/avis"
           method="get"
-          class="admin-filter-form">
+          class="admin-filter-form admin-filter-simple">
 
-      <label for="statut">Visibilité</label>
+      <div class="admin-filter-field">
 
-      <select name="statut" id="statut">
+        <label for="statut">Visibilité</label>
 
-        <option value="TOUS"
-        ${statut eq 'TOUS' ? 'selected' : ''}>
-          Tous les avis
-        </option>
+        <select name="statut" id="statut">
 
-        <option value="VISIBLE"
-        ${statut eq 'VISIBLE' ? 'selected' : ''}>
-          Avis visibles
-        </option>
+          <option value="TOUS"
+          ${statut eq 'TOUS' ? 'selected' : ''}>
+            Tous les avis
+          </option>
 
-        <option value="MASQUE"
-        ${statut eq 'MASQUE' ? 'selected' : ''}>
-          Avis masqués
-        </option>
+          <option value="VISIBLE"
+          ${statut eq 'VISIBLE' ? 'selected' : ''}>
+            Avis visibles
+          </option>
 
-      </select>
+          <option value="MASQUE"
+          ${statut eq 'MASQUE' ? 'selected' : ''}>
+            Avis masqués
+          </option>
 
-      <button class="btn btn-primary"
-              type="submit">
+        </select>
 
+      </div>
+
+      <button type="submit" class="btn btn-primary">
+        <i class="fa-solid fa-filter"></i>
         Filtrer
-
       </button>
 
     </form>
 
-    <span class="muted">
+    <span class="admin-result-count">
             ${fn:length(avis)} avis
         </span>
 
@@ -141,73 +123,48 @@
                                 </span>
 
                 <h2>
-
                   <c:out value="${a.reservation.annonce.titre}"/>
-
                 </h2>
 
               </div>
 
-              <c:choose>
+              <span class="admin-status ${a.visible ? 'admin-status-cloture' : 'admin-status-ouvert'}">
 
-                <c:when test="${a.visible}">
+                  ${a.visible ? 'Visible' : 'Masqué'}
 
-                                    <span class="admin-status admin-status-cloture">
-
-                                        Visible
-
-                                    </span>
-
-                </c:when>
-
-                <c:otherwise>
-
-                                    <span class="admin-status admin-status-ouvert">
-
-                                        Masqué
-
-                                    </span>
-
-                </c:otherwise>
-
-              </c:choose>
+              </span>
 
             </div>
 
             <p class="muted">
 
+              <i class="fa-regular fa-user"></i>
+
               Publié par
 
               <strong>
-
                 <c:out value="${a.reservation.locataire.nom}"/>
-
               </strong>
 
             </p>
 
             <p class="muted">
-
               Réservation #${a.reservation.id}
-
             </p>
 
-            <div class="admin-avis-stars">
+            <div class="admin-avis-stars"
+                 aria-label="Note : ${a.note} sur 5">
 
               <c:forEach begin="1" end="5" var="i">
 
                 <c:choose>
 
                   <c:when test="${i le a.note}">
-
                     <i class="fa-solid fa-star"></i>
-
                   </c:when>
 
                   <c:otherwise>
-
                     <i class="fa-regular fa-star"></i>
-
                   </c:otherwise>
 
                 </c:choose>
@@ -221,16 +178,14 @@
             <div class="admin-litige-description">
 
               <p>
-
                 <c:out value="${a.commentaire}"/>
-
               </p>
 
             </div>
 
             <p class="muted">
 
-              Date :
+              Date de publication :
 
               <c:out value="${a.datePublication}"/>
 
@@ -248,43 +203,18 @@
                      name="csrfAdminAvis"
                      value="<c:out value='${sessionScope.csrfAdminAvis}'/>">
 
-              <c:choose>
+              <input type="hidden"
+                     name="action"
+                     value="${a.visible ? 'masquer' : 'publier'}">
 
-                <c:when test="${a.visible}">
+              <button type="submit"
+                      class="btn ${a.visible ? 'btn-danger' : 'btn-primary'}">
 
-                  <input type="hidden"
-                         name="action"
-                         value="masquer">
+                <i class="fa-solid ${a.visible ? 'fa-eye-slash' : 'fa-eye'}"></i>
 
-                  <button type="submit"
-                          class="btn btn-danger">
+                  ${a.visible ? "Masquer l'avis" : "Republier l'avis"}
 
-                    <i class="fa-solid fa-eye-slash"></i>
-
-                    Masquer l'avis
-
-                  </button>
-
-                </c:when>
-
-                <c:otherwise>
-
-                  <input type="hidden"
-                         name="action"
-                         value="publier">
-
-                  <button type="submit"
-                          class="btn btn-primary">
-
-                    <i class="fa-solid fa-eye"></i>
-
-                    Republier l'avis
-
-                  </button>
-
-                </c:otherwise>
-
-              </c:choose>
+              </button>
 
             </form>
 

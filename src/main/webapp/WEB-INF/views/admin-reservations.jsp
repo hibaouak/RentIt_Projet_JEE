@@ -4,55 +4,40 @@
 
 <!DOCTYPE html>
 <html lang="fr">
-
 <head>
-
   <meta charset="UTF-8">
-
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1.0">
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Gestion des réservations | RentIt</title>
 
   <link rel="stylesheet"
         href="${pageContext.request.contextPath}/assets/css/style.css">
-
   <link rel="stylesheet"
         href="${pageContext.request.contextPath}/assets/css/espace.css">
-
   <link rel="stylesheet"
-        href="${pageContext.request.contextPath}/assets/css/admin.css">
-
+        href="${pageContext.request.contextPath}/assets/css/admin.css?v=2">
   <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-
 </head>
 
-<body>
+<body class="admin-page">
 
 <jsp:include page="components/navbar-admin.jsp"/>
 
-<c:set var="ctx"
-       value="${pageContext.request.contextPath}"/>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
 
-<main class="container page-espace">
+<main class="container page-espace admin-main">
 
   <a class="back-link" href="${ctx}/admin">
     ← Retour au tableau de bord
   </a>
 
   <div class="admin-welcome">
-
     <div>
-
       <h1>Gestion des réservations</h1>
-
       <p>Supervisez toutes les locations de RentIt.</p>
-
     </div>
 
     <i class="fa-solid fa-calendar-check"></i>
-
   </div>
 
   <div class="admin-filter-bar">
@@ -61,79 +46,86 @@
           action="${ctx}/admin/reservations"
           class="admin-filter-form">
 
-      <input type="text"
-             name="motCle"
-             placeholder="Produit, utilisateur ou ID..."
-             value="<c:out value='${motCle}'/>">
+      <div class="admin-filter-field">
 
-      <select name="statut">
+        <label for="motCle">Recherche</label>
 
-        <option value="TOUS"
-        ${statut eq 'TOUS' ? 'selected' : ''}>
-          Toutes les réservations
-        </option>
+        <input type="text"
+               id="motCle"
+               name="motCle"
+               placeholder="Produit, utilisateur ou ID..."
+               value="<c:out value='${motCle}'/>">
 
-        <option value="EN_ATTENTE"
-        ${statut eq 'EN_ATTENTE' ? 'selected' : ''}>
-          En attente
-        </option>
+      </div>
 
-        <option value="CONFIRMEE"
-        ${statut eq 'CONFIRMEE' ? 'selected' : ''}>
-          Confirmées
-        </option>
+      <div class="admin-filter-field">
 
-        <option value="REFUSEE"
-        ${statut eq 'REFUSEE' ? 'selected' : ''}>
-          Refusées
-        </option>
+        <label for="statut">Statut</label>
 
-        <option value="TERMINEE"
-        ${statut eq 'TERMINEE' ? 'selected' : ''}>
-          Terminées
-        </option>
+        <select id="statut" name="statut">
 
-      </select>
+          <option value="TOUS"
+          ${statut eq 'TOUS' ? 'selected' : ''}>
+            Toutes les réservations
+          </option>
 
-      <button class="btn btn-primary"
-              type="submit">
+          <option value="EN_ATTENTE"
+          ${statut eq 'EN_ATTENTE' ? 'selected' : ''}>
+            En attente
+          </option>
 
+          <option value="CONFIRMEE"
+          ${statut eq 'CONFIRMEE' ? 'selected' : ''}>
+            Confirmées
+          </option>
+
+          <option value="REFUSEE"
+          ${statut eq 'REFUSEE' ? 'selected' : ''}>
+            Refusées
+          </option>
+
+          <option value="TERMINEE"
+          ${statut eq 'TERMINEE' ? 'selected' : ''}>
+            Terminées
+          </option>
+
+        </select>
+
+      </div>
+
+      <button type="submit" class="btn btn-primary">
+        <i class="fa-solid fa-magnifying-glass"></i>
         Rechercher
-
       </button>
 
     </form>
 
-    <span class="muted">
+    <span class="admin-result-count">
             ${fn:length(reservations)} réservation(s)
         </span>
 
   </div>
 
-  <section class="espace-card">
+  <section class="espace-card admin-table-card">
 
     <c:choose>
 
       <c:when test="${empty reservations}">
 
         <div class="admin-empty">
-
           <i class="fa-solid fa-calendar-xmark"></i>
-
           <h2>Aucune réservation trouvée</h2>
-
         </div>
 
       </c:when>
 
       <c:otherwise>
 
-        <div class="admin-table-wrap">
+        <div class="admin-table-wrap" tabindex="0">
 
-          <table class="admin-table">
+          <table class="admin-table admin-table-reservations">
 
             <thead>
-
             <tr>
               <th>ID</th>
               <th>Matériel</th>
@@ -144,7 +136,6 @@
               <th>Durée</th>
               <th>Statut</th>
             </tr>
-
             </thead>
 
             <tbody>
@@ -156,11 +147,9 @@
                 <td>#${r.id}</td>
 
                 <td>
-
                   <strong>
                     <c:out value="${r.annonce.titre}"/>
                   </strong>
-
                 </td>
 
                 <td>

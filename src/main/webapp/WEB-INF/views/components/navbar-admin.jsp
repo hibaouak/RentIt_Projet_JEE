@@ -72,17 +72,17 @@
             <span class="admin-role">
 
                 <i class="fa-solid fa-shield-halved"></i>
+
                 Administrateur
 
             </span>
 
-      <form action="${ctx}/deconnexion"
-            method="post">
+      <form action="${ctx}/deconnexion" method="post">
 
-        <button type="submit"
-                class="btn btn-outline">
+        <button type="submit" class="btn btn-outline">
 
           <i class="fa-solid fa-right-from-bracket"></i>
+
           Déconnexion
 
         </button>

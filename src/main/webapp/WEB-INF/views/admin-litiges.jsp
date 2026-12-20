@@ -1,61 +1,43 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 
 <!DOCTYPE html>
 <html lang="fr">
-
 <head>
-
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestion des litiges | RentIt</title>
 
     <link rel="stylesheet"
           href="${pageContext.request.contextPath}/assets/css/style.css">
-
     <link rel="stylesheet"
           href="${pageContext.request.contextPath}/assets/css/espace.css">
-
     <link rel="stylesheet"
-          href="${pageContext.request.contextPath}/assets/css/admin.css">
-
+          href="${pageContext.request.contextPath}/assets/css/admin.css?v=2">
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-
 </head>
 
-<body>
+<body class="admin-page">
 
 <jsp:include page="components/navbar-admin.jsp"/>
 
-<c:set var="ctx"
-       value="${pageContext.request.contextPath}"/>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
 
-<main class="container page-espace">
+<main class="container page-espace admin-main">
 
     <a class="back-link" href="${ctx}/admin">
         ← Retour au tableau de bord
     </a>
 
     <div class="admin-welcome">
-
         <div>
-
             <h1>Gestion des litiges</h1>
-
-            <p>
-                Consultez et traitez les problèmes signalés
-                par les utilisateurs de RentIt.
-            </p>
-
+            <p>Consultez et traitez les litiges des utilisateurs.</p>
         </div>
 
         <i class="fa-solid fa-scale-balanced"></i>
-
     </div>
 
     <c:if test="${param.success eq '1'}">
@@ -68,38 +50,43 @@
 
     <div class="admin-filter-bar">
 
-        <form action="${ctx}/admin/litiges"
-              method="get"
-              class="admin-filter-form">
+        <form method="get"
+              action="${ctx}/admin/litiges"
+              class="admin-filter-form admin-filter-simple">
 
-            <label for="statut">Statut</label>
+            <div class="admin-filter-field">
 
-            <select name="statut" id="statut">
+                <label for="statut">Statut du litige</label>
 
-                <option value="TOUS"
-                ${statut eq 'TOUS' ? 'selected' : ''}>
-                    Tous les litiges
-                </option>
+                <select name="statut" id="statut">
 
-                <option value="OUVERT"
-                ${statut eq 'OUVERT' ? 'selected' : ''}>
-                    Litiges ouverts
-                </option>
+                    <option value="TOUS"
+                    ${statut eq 'TOUS' ? 'selected' : ''}>
+                        Tous les litiges
+                    </option>
 
-                <option value="CLOTURE"
-                ${statut eq 'CLOTURE' ? 'selected' : ''}>
-                    Litiges clôturés
-                </option>
+                    <option value="OUVERT"
+                    ${statut eq 'OUVERT' ? 'selected' : ''}>
+                        Litiges ouverts
+                    </option>
 
-            </select>
+                    <option value="CLOTURE"
+                    ${statut eq 'CLOTURE' ? 'selected' : ''}>
+                        Litiges clôturés
+                    </option>
+
+                </select>
+
+            </div>
 
             <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-filter"></i>
                 Filtrer
             </button>
 
         </form>
 
-        <span class="muted">
+        <span class="admin-result-count">
             ${fn:length(litiges)} litige(s)
         </span>
 
@@ -115,9 +102,7 @@
 
                 <h2>Aucun litige trouvé</h2>
 
-                <p>
-                    Aucun litige ne correspond au filtre sélectionné.
-                </p>
+                <p>Aucun litige ne correspond au filtre sélectionné.</p>
 
             </div>
 
@@ -136,79 +121,49 @@
                             <div>
 
                                 <span class="muted">
-                                    Litige n°${litige.id}
+                                    Litige #${litige.id}
                                 </span>
 
                                 <h2>
-
                                     <c:out value="${litige.reservation.annonce.titre}"/>
-
                                 </h2>
 
                             </div>
 
-                            <c:choose>
+                            <span class="admin-status ${litige.statut eq 'OUVERT' ? 'admin-status-ouvert' : 'admin-status-cloture'}">
 
-                                <c:when test="${litige.statut eq 'OUVERT'}">
+                                    ${litige.statut eq 'OUVERT' ? 'Ouvert' : 'Clôturé'}
 
-                                    <span class="admin-status admin-status-ouvert">
-                                        Ouvert
-                                    </span>
-
-                                </c:when>
-
-                                <c:otherwise>
-
-                                    <span class="admin-status admin-status-cloture">
-                                        Clôturé
-                                    </span>
-
-                                </c:otherwise>
-
-                            </c:choose>
+                            </span>
 
                         </div>
 
                         <div class="admin-litige-info">
 
                             <div>
-
-                                <span class="muted">Réservation</span>
-
-                                <strong>
-                                    #${litige.reservation.id}
-                                </strong>
-
+                                <span>Réservation</span>
+                                <strong>#${litige.reservation.id}</strong>
                             </div>
 
                             <div>
-
-                                <span class="muted">Propriétaire</span>
-
+                                <span>Propriétaire</span>
                                 <strong>
                                     <c:out value="${litige.reservation.annonce.proprietaire.nom}"/>
                                 </strong>
-
                             </div>
 
                             <div>
-
-                                <span class="muted">Locataire</span>
-
+                                <span>Locataire</span>
                                 <strong>
                                     <c:out value="${litige.reservation.locataire.nom}"/>
                                 </strong>
-
                             </div>
 
                             <div>
-
-                                <span class="muted">Date de signalement</span>
-
+                                <span>Date de création</span>
                                 <strong>
                                     <c:out value="${litige.dateCreation}"/>
                                 </strong>
-
                             </div>
 
                         </div>
